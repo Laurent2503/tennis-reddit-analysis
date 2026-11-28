@@ -1,0 +1,164 @@
+---
+title: "Spark Cluster Usage"
+---
+
+Milestone 1 (data conversion, cleaning, EDA) ran on a single EC2 instance in Spark local mode.
+Milestone 2, the sentiment scoring of 1.8 million comments and the attention model, ran on a
+**managed Spark cluster on Amazon EMR**. The same scripts run in both places; only the input
+and output paths (local disk or S3) and the Spark settings differ.
+
+## What runs where
+
+```{mermaid}
+flowchart LR
+  A["EC2 instance<br/>(development, launcher)"] -- "1. upload code" --> S3[("S3 bucket")]
+  A -- "2. aws emr create-cluster" --> P
+  subgraph EMR["EMR cluster (auto-terminates)"]
+    P["Primary node<br/>Spark driver, YARN"] --> C1["Core node 1<br/>executor, 4 cores"]
+    P --> C2["Core node 2<br/>executor, 4 cores"]
+  end
+  S3 -- "parquet in" --> C1 & C2
+  C1 & C2 -- "results out" --> S3
+  S3 -- "3. download tables" --> A
+```
+
+- **Primary node:** runs YARN (the cluster's resource manager) and the Spark *driver*, which
+  splits each job into tasks.
+- **Core nodes:** each runs one Spark *executor* that reads its share of the data from S3 and
+  does the work.
+- **S3** holds everything: input parquet, code, results and the cluster logs. Nothing has to be
+  copied onto the cluster by hand, and nothing is lost when it shuts down.
+
+## Cluster configuration
+
+| | |
+|---|---|
+| Service | Amazon EMR 7.2.0 (Spark 3.5.1, YARN, Java 17), region us-east-1 |
+| Nodes | 1 primary + 2 core, all `m5.xlarge` (4 vCPU, 16 GB RAM), on-demand |
+| Executors | 2 (one per core node), 4 cores and about 10 GB memory each: 8 worker cores |
+| Spark settings | `maximizeResourceAllocation`, default parallelism 16, client deploy mode |
+| Python packages | Installed by a bootstrap action into a virtual environment on every node |
+| Jobs | Two EMR *steps*, each one `spark-submit`: 05 sentiment, then 06 attention model |
+| Shutdown | `--auto-terminate`: the cluster terminates itself when the last step ends |
+| Logs | Written to `s3://<bucket>/emr-logs/` |
+
+For comparison, the development machine was one EC2 instance with 2 vCPUs and 7.6 GB RAM,
+running Spark in local mode (`local[2]`).
+
+## How a run works
+
+The whole run is one command on the EC2 instance,
+[`code/emr/run_emr.sh`](https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/emr/run_emr.sh):
+
+1. **Upload the code** to S3: the two job scripts and a zip of the shared modules
+   (player dictionary, sentiment functions, Spark helpers), which Spark puts on every
+   worker's Python path with `--py-files`.
+2. **Create the cluster** with `aws emr create-cluster`, in the same network as the EC2
+   instance, with the bootstrap action, the Spark settings and both steps attached.
+3. **Bootstrap.** Before Spark starts, every node runs
+   [`bootstrap.sh`](https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/emr/bootstrap.sh),
+   which creates a Python virtual environment and installs VADER, pandas, numpy and pyarrow.
+   Spark is configured to use that Python on the driver and all executors.
+4. **Run the steps** one after the other. Each reads parquet from S3 and writes its result
+   tables back to S3.
+5. **Auto-terminate**, then download the result tables to the EC2 instance, from where they are
+   committed to this website's repository.
+
+## The full run
+
+![Timeline of the full run on the EMR cluster.](images/cluster/emr_timeline.png){#fig-timeline}
+
+| Step | Start (UTC) | End (UTC) | Duration | Status |
+|---|---|---|---|---|
+| Cluster created, nodes provisioned and bootstrapped | 20:59 | 21:03:38 | about 4 min | |
+| 05 sentiment (full data) | 21:03:38 | 21:09:24 | 5 min 46 s | Completed |
+| 06 attention model | 21:09:29 | 21:12:29 | 3 min 0 s | Completed |
+| Cluster terminated | | 21:14:23 | | All steps completed |
+
+Inside the jobs, each script records the time of every stage:
+
+| Sentiment job stage | Seconds |
+|---|---|
+| Read 1.8M comments from S3, find player mentions (25 regular expressions), repartition | 195.5 |
+| Score 771,560 mentions with VADER (pandas UDF) and write them to S3 | 111.3 |
+| Summary tables, winner vs loser join, hand-check sample | 14.0 |
+| **Total** | **320.8** |
+
+### Evidence that the work was distributed
+
+The YARN logs on S3 list the containers YARN started for each job:
+
+```
+== application_1795899755633_0001   (05 sentiment)
+   container_1795899755633_0001_01_000001/   YARN application master
+   container_1795899755633_0001_01_000002/   executor (core node)
+   container_1795899755633_0001_01_000004/   executor (core node)
+== application_1795899755633_0002   (06 attention model)
+   container_1795899755633_0002_01_000001/   YARN application master
+   container_1795899755633_0002_01_000002/   executor (core node)
+   container_1795899755633_0002_01_000004/   executor (core node)
+```
+
+Both jobs ran on **two executors on the two core nodes**. (Container 3 was allocated and
+released unused, which is normal for YARN.)
+
+## Cluster vs single machine
+
+The attention model ran on both setups with the same data and code, so its stages can be
+compared directly:
+
+![Time per stage of the attention model on the EC2 instance and on EMR.](images/cluster/model_stage_times.png){#fig-stages}
+
+| Stage | EC2, 2 cores | EMR, 8 cores | Speed-up |
+|---|---|---|---|
+| Feature engineering | 15.2 s | 13.9 s | 1.1× |
+| Linear regression | 10.8 s | 7.6 s | 1.4× |
+| Random forest (200 trees) | 14.2 s | 7.0 s | 2.0× |
+| GBT 3-fold cross-validation (12 fits + final refit) | 257.5 s | 128.6 s | 2.0× |
+| **Total** | **297.7 s** | **157.1 s** | **1.9×** |
+
+The cross-validation, which fits 12 models and dominates the runtime, runs twice as fast. The
+model data is small (4,271 rows), so much of each step is Spark scheduling overhead rather than
+computation, and four times the cores gives about twice the speed.
+
+The sentiment job shows a bigger difference because it is real computation on large data. On the
+EC2 instance, the 1% sample (8,058 mentions) took 17.2 s to score, about **470 mentions per
+second**. On EMR, the full data (771,560 mentions) took 111.3 s, about **6,900 mentions per
+second**, roughly 15 times the throughput. (The sample run includes start-up overhead that a
+full run would spread out, so the true single-machine rate is somewhat higher; at the sample
+rate, scoring the full data on the EC2 instance would take around 25–30 minutes.)
+
+## Cost
+
+| | |
+|---|---|
+| Price | About $0.72 per hour for the cluster (3 × `m5.xlarge` at $0.192 + EMR fee $0.048 per node-hour, us-east-1 list prices) |
+| Full run | 15 minutes, about $0.18 |
+| All cluster runs for this milestone | About 35 minutes in total (two failed bootstraps, one sample test, one full run), about $0.40 |
+
+Auto-termination is what keeps the cost this low: the cluster exists only while it works, and
+a failed run shuts down within minutes.
+
+## Problems solved along the way
+
+| Problem | Cause | Fix |
+|---|---|---|
+| pandas UDF crashed on the EC2 instance (`DirectByteBuffer ... not available`) | Ubuntu's default Java 21 is not supported by the Arrow library in Spark 3.5 | Local runs use Java 17 ([`sparkjob.py`](https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/common/sparkjob.py)) |
+| Bootstrap failed (`numpy.dtype size changed`) | EMR's system Python has an old numpy; the installed pandas needed a newer one | Install packages into a separate virtual environment on every node and point Spark to it |
+| Python modules not found on workers | Shared code must be shipped to every executor | `--py-files common.zip` on EMR, `addPyFile` in local mode |
+| Spark History Server timed out in the Learner Lab console | Console limitation | Executor usage taken from the YARN container logs on S3 instead |
+
+Each failed bootstrap terminated the cluster within about three minutes, so the fixes cost only
+cents. A one-percent sample run on the cluster checked the whole setup before the full run.
+
+## Screenshots
+
+![Cluster summary during bootstrapping: EMR 7.2.0, Spark 3.5.1, 1 primary and 2 core nodes, logs on S3.](images/cluster/emr_summary.png)
+
+![Instance groups: one primary and two core nodes, on-demand.](images/cluster/emr_instances.png)
+
+![Bootstrap action that installs the Python packages on every node.](images/cluster/emr_bootstrap.png)
+
+![The two steps waiting while the cluster starts.](images/cluster/emr_steps_pending.png)
+
+![Both steps completed.](images/cluster/emr_steps_completed.png)

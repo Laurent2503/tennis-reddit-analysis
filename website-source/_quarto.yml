@@ -17,6 +17,8 @@ website:
         text: NLP
       - href: ml.qmd
         text: ML
+      - href: cluster.qmd
+        text: Cluster
       - href: conclusion.qmd
         text: Conclusion
     right:

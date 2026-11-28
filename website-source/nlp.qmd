@@ -2,20 +2,123 @@
 title: "NLP: Player Sentiment"
 ---
 
-## Player mention extraction
+**Question 2:** how do fans feel about the players, and does it move with results?
 
-::: {.callout-note}
-TODO: nickname dictionary and handling of ambiguous surnames.
+All numbers come from one run on the full r/tennis data (2012–2018) on an EMR Spark cluster
+(see [Cluster](cluster.qmd)). Code:
+[`code/nlp/05_sentiment.py`](https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/nlp/05_sentiment.py)
+and [`code/common/sentiment.py`](https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/common/sentiment.py).
+
+| | |
+|---|---|
+| Comments and posts analysed (not deleted) | 1,800,986 |
+| Player mentions scored | 771,560 |
+| Players in the dictionary | 25 (13 ATP, 12 WTA) |
+| Positive / neutral / negative mentions | 53.1% / 23.8% / 23.1% |
+
+## Method
+
+**1. Find mentions.** The same name and nickname dictionary as the EDA
+([`players.py`](https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/common/players.py))
+is matched against every comment, after lowercasing and removing accents. A comment that names
+three players produces three mentions.
+
+**2. Score each mention with VADER.** VADER is a rule-based sentiment model built for social
+media. Each word has a score from −4 to +4, and rules handle negation ("not good"), intensifiers
+("very good"), capitals and exclamation marks. The result is a *compound* score from −1 (very
+negative) to +1 (very positive); the usual cut-offs are ≥ 0.05 positive and ≤ −0.05 negative.
+
+**3. Score only the part about the player.** If a comment names one player, the whole comment is
+scored. If it names several, only the sentences that name this player are scored, so
+*"Nadal was great. Thiem looked lost and tanked the second set."* is positive for Nadal and
+negative for Thiem.
+
+**4. Tennis-slang lexicon.** VADER's general word list misreads sports language: "he killed it",
+"sick backhand" and "insane rally" score as negative, and "GOAT", "clutch" or "tanked" are
+missing. A list of 38 tennis words corrects this, for example:
+
+| Comment | Standard VADER | With tennis lexicon |
+|---|---|---|
+| "Federer absolutely killed it today, what a beast" | −0.70 | +0.65 |
+| "That sick backhand by Čilić was insane" | −0.72 | +0.72 |
+| "Djokovic is such a choker in finals" | 0.00 | −0.54 |
+| "Serena got robbed by that umpire" | 0.00 | −0.46 |
+
+Every mention is scored with both versions. The lexicon changes the label (positive, neutral or
+negative) of **1.7% of mentions** (13,088 of 771,560), mostly from negative to positive (6,953)
+and neutral to positive (3,687). The overall averages barely move, but the corrected mentions are
+exactly the enthusiastic comments that matter most for a sports subreddit.
+
+**5. In Spark.** Scoring runs in a **pandas UDF**: Spark sends each worker a batch of comments
+as a pandas table, VADER scores the batch in Python, and the scores come back as two new columns.
+The mentions are spread over 48 partitions so all executor cores work at once. One row per
+mention is saved to S3 as parquet (`mention_sentiment/`, partitioned by year) for milestone 3.
+
+::: {.callout-warning}
+**Hand check (to be completed):** 100 random mentions were exported with their text
+(`data/nlp/sentiment_hand_check.csv`) and labelled by hand. Result: **__ of 100** labels agree
+with the model.
 :::
 
-## Sentiment scoring
+## Who do fans like?
 
-::: {.callout-note}
-TODO: VADER in a pandas UDF, tennis-slang lexicon, hand-check of ~100 comments.
-:::
+![Mean sentiment per player across all mentions, 2012–2018.](images/nlp/sentiment_by_player.png){#fig-players}
 
-## Big 3 sentiment timeline
+- **The Big 3 are among the most positively discussed players**: Federer (mean 0.229),
+  Nadal (0.208) and Djokovic (0.202). Federer is the most positive of the three, which fits his
+  reputation as the fan favourite.
+- **Serena Williams (0.138) and Sharapova (0.121) are the least positive.** Serena also has the
+  highest share of negative mentions of any player (30%). Both were at the centre of
+  controversies in this period (Sharapova's 2016 doping ban; the 2018 US Open final), which the
+  optional case study in milestone 3 will look at more closely.
+- Sentiment is positive on average for every player, as is typical for VADER on fan forums.
+  Differences between players are therefore more meaningful than the absolute level.
 
-::: {.callout-note}
-TODO: weekly sentiment per player annotated with key results.
-:::
+### The subreddit gets less positive over time
+
+| Year | Mentions | Mean sentiment | Positive | Negative |
+|---|---|---|---|---|
+| 2012 | 11,377 | 0.262 | 59.0% | 20.3% |
+| 2013 | 27,525 | 0.234 | 55.4% | 21.3% |
+| 2014 | 48,209 | 0.234 | 55.3% | 20.9% |
+| 2015 | 93,034 | 0.221 | 54.8% | 22.0% |
+| 2016 | 123,763 | 0.206 | 53.8% | 23.0% |
+| 2017 | 220,429 | 0.194 | 52.7% | 23.2% |
+| 2018 | 247,223 | 0.178 | 51.6% | 24.1% |
+
+As r/tennis grew (22 times more player mentions in 2018 than in 2012), its tone became steadily more negative. This matters for the
+timeline below: a falling line for a player partly reflects the whole subreddit, so milestone 3
+compares each player against the monthly average of all players.
+
+## The Big 3 over time
+
+![Mean sentiment toward Federer, Nadal and Djokovic, 3-month rolling average.](images/nlp/big3_sentiment_monthly.png){#fig-big3-sentiment}
+
+The lines follow the subreddit-wide decline, with clear player-specific moves. The clearest is
+**Djokovic in 2017**: his sentiment drops to the lowest point of any Big 3 player (around 0.16)
+while he struggled with an elbow injury and ended his season after Wimbledon, then recovers in
+2018 as he returned to win Wimbledon and the US Open. Milestone 3 annotates this timeline with
+each player's Grand Slam results.
+
+## Winners and losers
+
+Comments in threads that are linked to a match (see [EDA](eda.qmd)) can be split by whether the
+mentioned player went on to **win** or **lose** that match.
+
+![Mean sentiment toward the eventual winner, the loser and other players in linked threads.](images/nlp/winner_loser.png){#fig-winner-loser}
+
+| Thread type | Winner | Loser | Other players | Mentions |
+|---|---|---|---|---|
+| Match thread (written during the match) | 0.176 | 0.112 | 0.169 | 291,253 |
+| Post-match thread | 0.301 | 0.191 | 0.199 | 52,545 |
+| Result post | 0.298 | 0.248 | 0.212 | 27,756 |
+
+- **Sentiment follows the result.** In every thread type the eventual winner is discussed more
+  positively than the loser.
+- **The gap appears during the match.** Match threads are written live, before the result is
+  known, and the eventual loser already gets clearly lower sentiment (0.11 vs 0.18). Fans react
+  to how the match is going.
+- **After the match, the winner gets the praise.** Post-match threads have the largest gap
+  (0.30 vs 0.19).
+
+This is direct evidence for question 2: fan sentiment responds to on-court results.

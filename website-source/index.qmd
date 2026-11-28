@@ -33,4 +33,5 @@ happened on court. All processing runs in Apache Spark on AWS.
 | [EDA](eda.qmd) | Comment volume over time, mentions per player, thread-to-match linking |
 | [NLP](nlp.qmd) | Player mention extraction and VADER sentiment |
 | [ML](ml.qmd) | Spark MLlib model of match-thread attention |
+| [Cluster](cluster.qmd) | How milestone 2 ran on an Amazon EMR Spark cluster: setup, timing, cost |
 | [Conclusion](conclusion.qmd) | Findings and takeaways for schedulers and broadcasters |

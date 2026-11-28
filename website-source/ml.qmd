@@ -2,20 +2,103 @@
 title: "ML: What Drives Match Attention?"
 ---
 
-## Features
+**Question 1:** which features of a match make fans talk about it: who is playing, how
+surprising the result is, or how big the moment is?
 
-::: {.callout-note}
-TODO: ranking gap, round, Grand Slam flag, number of sets, upset flag, Big 3 flag.
-:::
+The model is a Spark MLlib regression, run on the EMR cluster (see [Cluster](cluster.qmd)).
+Code: [`code/ml/06_attention_model.py`](https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/ml/06_attention_model.py).
 
-## Model
+## Data
 
-::: {.callout-note}
-TODO: Spark MLlib regression of thread comment volume, evaluation metrics.
-:::
+One row per ATP or WTA match that has at least one linked r/tennis thread (match thread,
+post-match thread or result post; see [EDA](eda.qmd)): **4,271 matches**, 2012–2018.
 
-## Feature importance
+**Target: log(1 + total comments)** across the match's threads. Comment counts are extremely
+skewed (the median match has 2 comments, the biggest finals have thousands), so the model
+predicts the log. A difference of 1 on this scale means about 2.7 times more comments.
 
-::: {.callout-note}
-TODO: ranked drivers of attention.
-:::
+**Features** describe the match only, never the discussion:
+
+| Feature | Meaning |
+|---|---|
+| Event level | Grand Slam, Tour Finals, Masters / Premier, or other tour events (reference) |
+| Round | 1 = first round of a 128 draw … 7 = final |
+| Big 3 players | Number of Federer, Nadal, Djokovic in the match (0, 1 or 2) |
+| Best ranking (log) | Ranking of the better-ranked player |
+| Ranking gap (log) | Difference between the two players' rankings |
+| Upset | The lower-ranked player won |
+| Sets, match length, retirement | How long and how close the match was |
+| Best of five, surface, tour | Format and conditions; WTA = women's match |
+| Year | Captures the subreddit's growth |
+
+"Has a Match Thread" is **left out on purpose**: moderators open match threads for matches they
+already expect to be big, so it is a consequence of attention, not a cause.
+
+## Models and results
+
+The data is split 80/20 into training (3,467 matches) and test (804 matches) sets with a fixed
+seed. All four models are fitted in Spark MLlib inside one `Pipeline` (string indexing,
+one-hot encoding, vector assembly, model).
+
+| Model | RMSE | MAE | R² (test) |
+|---|---|---|---|
+| Baseline: always predict the training mean | 1.92 | 1.55 | 0.00 |
+| Linear regression | 1.37 | 1.08 | 0.49 |
+| Random forest (200 trees, depth 6) | 1.24 | 0.99 | 0.59 |
+| **Gradient-boosted trees** (tuned) | **1.20** | **0.94** | **0.61** |
+
+The gradient-boosted trees were tuned with **3-fold cross-validation** over tree depth (3, 5)
+and learning rate (0.05, 0.1); the best setting was depth 3, learning rate 0.1, 60 trees.
+
+**From match facts alone, the model explains 61% of the variation in how much a match is
+discussed.** The tree models beat the linear model, which suggests interactions (for example,
+a Big 3 player in a Grand Slam final is worth more than the two effects added up).
+
+![Test-set predictions against actual comment volume (log scale).](images/ml/pred_vs_actual.png){#fig-pred width=60%}
+
+Predictions are pulled toward the middle. The model overestimates matches with one comment or
+fewer and underestimates the most discussed matches: for the 28 test matches with more than 500
+comments, it predicts on average about 1.3 log units too low (roughly 3.8 times too few comments).
+The biggest discussions depend on things these features do not capture, such as rivalries,
+storylines and controversy.
+
+## What drives attention?
+
+![Feature importance in the gradient-boosted trees model (top 12).](images/ml/feature_importance.png){#fig-importance}
+
+Feature importance shows which features the trees rely on. The linear model shows the direction
+and size of each effect; with a log target, each coefficient converts to a percentage change in
+comments, holding the other features fixed:
+
+| Feature | Effect on comments (linear model) |
+|---|---|
+| Grand Slam (vs other tour events) | **+377%** |
+| Each Big 3 player in the match | **+239%** |
+| Tour Finals / Masters & Premier | +131% / +68% |
+| Upset (lower-ranked player won) | +54% |
+| Each round later in the draw | +51% |
+| Each extra set played | +41% |
+| Each year (subreddit growth) | +6% |
+| WTA (women's) match | −39% |
+
+**Answer to question 1: the size of the moment matters most, then who is playing, then
+surprise.**
+
+1. **The moment.** Round and event level together account for about 45% of the importance in
+   the boosted trees. A Grand Slam match gets almost five times the comments of a regular tour
+   match, and every round deeper adds about half again.
+2. **The players.** Each Big 3 player multiplies attention by about 3.4, even after controlling
+   for event, round and ranking. Rankings matter too, but less: Big 3 star power is more than
+   being highly ranked.
+3. **Surprise and drama.** Upsets (+54%) and longer matches with more sets (+41% per set) draw
+   more discussion, but these effects are smaller than the event and the players.
+4. **Coverage bias.** Women's matches get about 39% fewer comments than comparable men's matches,
+   the same gap the EDA found in player mentions.
+
+### Limits
+
+- Only matches with at least one linked thread are included, so the model explains *how much*
+  a discussed match is discussed, not *whether* a match is discussed at all.
+- The year effect mixes the subreddit's growth with changes in what fans care about.
+- Some features overlap (best of five is almost the same as Grand Slam for men), so individual
+  linear coefficients for those should be read together.

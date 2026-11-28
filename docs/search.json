@@ -21,11 +21,32 @@
     "text": "Size\n\n\n\nr/tennis corpus download\n194 MB (zipped JSON)\n\n\nPosts and comments, all years\n1,913,206\n\n\nThreads\n96,033\n\n\nPosts and comments, 2012–2018\n1,904,293\n\n\nATP + WTA matches, 2011–2018\n45,903\n\n\nRaw data on S3 (parquet + match CSVs)\n297 MB"
   },
   {
-    "objectID": "data.html#storage-and-processing",
-    "href": "data.html#storage-and-processing",
+    "objectID": "data.html#compute-environment",
+    "href": "data.html#compute-environment",
     "title": "Data",
-    "section": "Storage and processing",
-    "text": "Storage and processing\n\nCorpus downloaded on EC2 with convokit.download(\"subreddit-tennis\").\nutterances.jsonl read with Spark, written as parquet partitioned by year to S3.\nSackmann CSVs (2012–2018) uploaded to S3.\nAll joins, sentiment scoring and modelling run in Spark."
+    "section": "Compute environment",
+    "text": "Compute environment\n\n\n\n\n\n\n\nMachine\nOne EC2 instance in an AWS Academy Learner Lab: 2 vCPUs, 7.6 GB RAM, 96 GB disk, Ubuntu\n\n\nStorage\nOne S3 bucket. The instance reaches it through the lab’s IAM role (LabRole), so no access keys are stored on the machine\n\n\nSpark\nPySpark 3.5 in local mode: local[2] (one worker thread per core), 5 GB driver memory, 16 shuffle partitions, UTC session time zone\n\n\nOther tools\nConvoKit (download), pandas and PyArrow (small tables), matplotlib (figures), Jupyter nbconvert (runs the EDA notebook without a browser)\n\n\nCode\nThis GitHub repository, cloned on the instance. Jobs run inside tmux, so they survive a dropped SSH connection\n\n\n\nMilestone 1 runs on this single machine. The data (1.9 million posts and comments) fits comfortably, and local mode uses the same Spark DataFrame code that runs on a cluster. The cluster setup for milestone 2 is documented on its own page."
+  },
+  {
+    "objectID": "data.html#pipeline",
+    "href": "data.html#pipeline",
+    "title": "Data",
+    "section": "Pipeline",
+    "text": "Pipeline\n\n\n\n\n\nflowchart TB\n  A[\"ConvoKit&lt;br/&gt;subreddit-tennis&lt;br/&gt;(zipped JSON)\"] --&gt; B[\"01 download&lt;br/&gt;EC2 disk\"]\n  B --&gt; C[\"02 convert&lt;br/&gt;Spark: JSON to parquet\"]\n  C --&gt; D[(\"S3&lt;br/&gt;comments / threads&lt;br/&gt;1% sample\")]\n  E[\"Sackmann ATP + WTA&lt;br/&gt;match CSVs\"] --&gt; F[\"03 match data\"]\n  F --&gt; G[(\"S3&lt;br/&gt;raw/matches\")]\n  D --&gt; H[\"04 EDA notebook&lt;br/&gt;Spark\"]\n  G --&gt; H\n  H --&gt; I[(\"S3&lt;br/&gt;linked_threads&lt;br/&gt;match_attention\")]\n  H --&gt; J[\"CSVs + figures&lt;br/&gt;for this website\"]\n\n\n\n\n\n\nEach box is one script in code/eda/.\n\nStep 1: Download (01_download_corpus.py)\nconvokit.download() fetches the r/tennis corpus (194 MB zipped) and unpacks it on the instance’s disk. A ConvoKit corpus is a folder of JSON files:\n\nutterances.jsonl: one line per post or comment (1.9 million lines). This is the main table.\nconversations.json: one entry per thread, with the post title and comment count.\nusers.json, corpus.json, index.json: user and corpus metadata (not used).\n\nThe script also tries the three Big 3 fan subreddits; they turned out too small to use (see above).\n\n\nStep 2: Convert to parquet (02_convert_to_parquet.py)\nThe corpus is not loaded into ConvoKit’s own Corpus object, which holds everything in memory. Instead, Spark reads utterances.jsonl directly (spark.read.json, one JSON object per line), which works in parallel and does not depend on the machine’s memory.\nThe conversion:\n\nFlattens the nested meta field into ordinary columns (score, author_flair_text, gilded, stickied, permalink, top_level_comment, …).\nRenames fields to clearer names: root becomes thread_id, and the author column is taken from user (this older corpus format) or speaker (newer ConvoKit format).\nAdds time columns: the Unix timestamp becomes a UTC created_utc timestamp plus date, year and month.\nFlags posts: an utterance whose id equals its thread_id is the post that opened the thread (is_post); everything else is a comment.\nWrites parquet partitioned by year (comments/year=2012/, year=2013/, …). Parquet is columnar and compressed, so later jobs read only the columns they need, and a filter on year skips whole folders.\nWrites a 1% random sample (comments_sample/, fixed seed 42) for developing code quickly. Each milestone’s final numbers come from one run on the full data.\n\nconversations.json is a single JSON object keyed by thread ID rather than one object per line, so Spark cannot split it. It is small (96,033 threads), so it is read with Python’s json module, converted with pandas and saved as threads/threads.parquet. Nested fields such as gildings are stored as JSON text.\nThe parquet folders are then copied to S3 with aws s3 sync.\n\n\n\n\n\n\n\nMain columns in comments/\nMeaning\n\n\n\n\nid, thread_id, reply_to\nComment ID, the thread it belongs to, and the comment it replies to\n\n\nauthor, text\nReddit username and comment text\n\n\ncreated_utc, date, year, month\nWhen it was posted (UTC)\n\n\nscore, gilded\nNet upvotes and awards\n\n\nauthor_flair_text\nThe author’s flair, often a favourite player\n\n\nis_post\ntrue for the post that opened a thread\n\n\n\n\n\nStep 3: Match data (03_get_match_data.sh)\nThe script clones the ATP and WTA repositories, keeps the tour-level singles match files for 2010–2018 plus the 2010s weekly rankings and the player lists, and uploads the CSVs to S3 unchanged. Each match row has the tournament (name, level, surface, start date), round, both players’ names, ranks and ages, the score, and the match length in minutes.\n\n\nStep 4: Cleaning and EDA (04_eda.ipynb)\nThe notebook reads the parquet data back into Spark and does all heavy work there; only small aggregated tables (at most a few thousand rows) are converted to pandas for plotting.\nCleaning\n\nKeeps 2012–2018. The years before 2012 have too little activity (under 9,000 posts and comments in total).\nFlags posts and comments whose text is [deleted] or [removed] (about 5%). They count towards volume but are excluded from text analysis.\nStrips accents and lowercases text before any name matching, so “Čilić” and “Cilic” are the same word. Spark’s translate() maps each accented letter to its plain version.\n\nPlayer mentions. Each player in code/common/players.py has a list of names and nicknames, combined into one case-insensitive regular expression with word boundaries. Spark tests every comment against all 25 expressions (rlike), keeps the names that matched in an array, and explodes it into one row per (comment, player). A comment that names Federer and Nadal therefore counts once for each.\nThread-to-match linking. This joins 13,261 candidate threads to 45,903 matches.\n\nThreads are classified by title as match, post-match, result (titles with “vs”, “def”, “beats” or a score) or other; only the first three are candidates.\nIn each title, nicknames are replaced by surnames (“Rafa” becomes “nadal”) and the title is split into words.\nA thread is linked to a match when both players’ surnames are words in the title and the thread was posted between 1 day before and 16 days after the tournament’s start date. Players who share a surname (Serena and Venus Williams) need the name to appear twice.\nIf several matches fit, the one from the latest tournament is kept.\n\nComparing every thread with every match would mean about 600 million pairs. Instead, each title is split into one row per word and joined to the matches on the winner’s surname, an ordinary equality join that Spark handles efficiently. The loser’s surname and the date window are then checked only on those candidate pairs.\nA hand check of 100 random linked result posts found more than 90% linked to the correct match.\nOutputs. Two tables go back to S3 for milestone 2: linked_threads (one row per linked thread, with its match) and match_attention (one row per match, with the number of threads and total comments across them). Small CSVs and figures are written to this website’s folder and committed to GitHub."
+  },
+  {
+    "objectID": "data.html#storage-layout-on-s3",
+    "href": "data.html#storage-layout-on-s3",
+    "title": "Data",
+    "section": "Storage layout on S3",
+    "text": "Storage layout on S3\ns3://&lt;bucket&gt;/\n├── parquet/\n│   ├── subreddit-tennis/\n│   │   ├── comments/year=2008/ … year=2018/   all posts and comments\n│   │   ├── comments_sample/                    1% sample for development\n│   │   └── threads/                            one row per thread\n│   ├── linked_threads/                         threads joined to matches\n│   └── match_attention/                        one row per match with a thread\n└── raw/\n    └── matches/                                ATP + WTA CSVs, 2010–2018"
+  },
+  {
+    "objectID": "data.html#reproducing-the-pipeline",
+    "href": "data.html#reproducing-the-pipeline",
+    "title": "Data",
+    "section": "Reproducing the pipeline",
+    "text": "Reproducing the pipeline\nOn an Ubuntu EC2 instance with an IAM role that can write to the bucket:\nsudo apt install -y openjdk-17-jdk python3-venv\npython3 -m venv ~/venv && source ~/venv/bin/activate\npip install \"pyspark==3.5.*\" convokit pandas pyarrow matplotlib jupyterlab\nexport BUCKET=&lt;bucket&gt;\npython code/eda/01_download_corpus.py\npython code/eda/02_convert_to_parquet.py subreddit-tennis\naws s3 sync ~/data/parquet s3://$BUCKET/parquet\nbash code/eda/03_get_match_data.sh\nEDA_MODE=full jupyter nbconvert --to notebook --execute --inplace \\\n  --ExecutePreprocessor.timeout=-1 code/eda/04_eda.ipynb\nSet EDA_MODE=sample to run the notebook on the 1% sample instead."
   },
   {
     "objectID": "conclusion.html",
@@ -60,28 +81,98 @@
     "href": "nlp.html",
     "title": "NLP: Player Sentiment",
     "section": "",
-    "text": "Note\n\n\n\nTODO: nickname dictionary and handling of ambiguous surnames."
+    "text": "Question 2: how do fans feel about the players, and does it move with results?\nAll numbers come from one run on the full r/tennis data (2012–2018) on an EMR Spark cluster (see Cluster). Code: code/nlp/05_sentiment.py and code/common/sentiment.py."
   },
   {
-    "objectID": "nlp.html#player-mention-extraction",
-    "href": "nlp.html#player-mention-extraction",
+    "objectID": "nlp.html#method",
+    "href": "nlp.html#method",
     "title": "NLP: Player Sentiment",
+    "section": "Method",
+    "text": "Method\n1. Find mentions. The same name and nickname dictionary as the EDA (players.py) is matched against every comment, after lowercasing and removing accents. A comment that names three players produces three mentions.\n2. Score each mention with VADER. VADER is a rule-based sentiment model built for social media. Each word has a score from −4 to +4, and rules handle negation (“not good”), intensifiers (“very good”), capitals and exclamation marks. The result is a compound score from −1 (very negative) to +1 (very positive); the usual cut-offs are ≥ 0.05 positive and ≤ −0.05 negative.\n3. Score only the part about the player. If a comment names one player, the whole comment is scored. If it names several, only the sentences that name this player are scored, so “Nadal was great. Thiem looked lost and tanked the second set.” is positive for Nadal and negative for Thiem.\n4. Tennis-slang lexicon. VADER’s general word list misreads sports language: “he killed it”, “sick backhand” and “insane rally” score as negative, and “GOAT”, “clutch” or “tanked” are missing. A list of 38 tennis words corrects this, for example:\n\n\n\nComment\nStandard VADER\nWith tennis lexicon\n\n\n\n\n“Federer absolutely killed it today, what a beast”\n−0.70\n+0.65\n\n\n“That sick backhand by Čilić was insane”\n−0.72\n+0.72\n\n\n“Djokovic is such a choker in finals”\n0.00\n−0.54\n\n\n“Serena got robbed by that umpire”\n0.00\n−0.46\n\n\n\nEvery mention is scored with both versions. The lexicon changes the label (positive, neutral or negative) of 1.7% of mentions (13,088 of 771,560), mostly from negative to positive (6,953) and neutral to positive (3,687). The overall averages barely move, but the corrected mentions are exactly the enthusiastic comments that matter most for a sports subreddit.\n5. In Spark. Scoring runs in a pandas UDF: Spark sends each worker a batch of comments as a pandas table, VADER scores the batch in Python, and the scores come back as two new columns. The mentions are spread over 48 partitions so all executor cores work at once. One row per mention is saved to S3 as parquet (mention_sentiment/, partitioned by year) for milestone 3.\n\n\n\n\n\n\nWarning\n\n\n\nHand check (to be completed): 100 random mentions were exported with their text (data/nlp/sentiment_hand_check.csv) and labelled by hand. Result: __ of 100 labels agree with the model."
+  },
+  {
+    "objectID": "nlp.html#who-do-fans-like",
+    "href": "nlp.html#who-do-fans-like",
+    "title": "NLP: Player Sentiment",
+    "section": "Who do fans like?",
+    "text": "Who do fans like?\n\n\n\n\n\n\nFigure 1: Mean sentiment per player across all mentions, 2012–2018.\n\n\n\n\nThe Big 3 are among the most positively discussed players: Federer (mean 0.229), Nadal (0.208) and Djokovic (0.202). Federer is the most positive of the three, which fits his reputation as the fan favourite.\nSerena Williams (0.138) and Sharapova (0.121) are the least positive. Serena also has the highest share of negative mentions of any player (30%). Both were at the centre of controversies in this period (Sharapova’s 2016 doping ban; the 2018 US Open final), which the optional case study in milestone 3 will look at more closely.\nSentiment is positive on average for every player, as is typical for VADER on fan forums. Differences between players are therefore more meaningful than the absolute level.\n\n\nThe subreddit gets less positive over time\n\n\n\nYear\nMentions\nMean sentiment\nPositive\nNegative\n\n\n\n\n2012\n11,377\n0.262\n59.0%\n20.3%\n\n\n2013\n27,525\n0.234\n55.4%\n21.3%\n\n\n2014\n48,209\n0.234\n55.3%\n20.9%\n\n\n2015\n93,034\n0.221\n54.8%\n22.0%\n\n\n2016\n123,763\n0.206\n53.8%\n23.0%\n\n\n2017\n220,429\n0.194\n52.7%\n23.2%\n\n\n2018\n247,223\n0.178\n51.6%\n24.1%\n\n\n\nAs r/tennis grew (22 times more player mentions in 2018 than in 2012), its tone became steadily more negative. This matters for the timeline below: a falling line for a player partly reflects the whole subreddit, so milestone 3 compares each player against the monthly average of all players."
+  },
+  {
+    "objectID": "nlp.html#the-big-3-over-time",
+    "href": "nlp.html#the-big-3-over-time",
+    "title": "NLP: Player Sentiment",
+    "section": "The Big 3 over time",
+    "text": "The Big 3 over time\n\n\n\n\n\n\nFigure 2: Mean sentiment toward Federer, Nadal and Djokovic, 3-month rolling average.\n\n\n\nThe lines follow the subreddit-wide decline, with clear player-specific moves. The clearest is Djokovic in 2017: his sentiment drops to the lowest point of any Big 3 player (around 0.16) while he struggled with an elbow injury and ended his season after Wimbledon, then recovers in 2018 as he returned to win Wimbledon and the US Open. Milestone 3 annotates this timeline with each player’s Grand Slam results."
+  },
+  {
+    "objectID": "nlp.html#winners-and-losers",
+    "href": "nlp.html#winners-and-losers",
+    "title": "NLP: Player Sentiment",
+    "section": "Winners and losers",
+    "text": "Winners and losers\nComments in threads that are linked to a match (see EDA) can be split by whether the mentioned player went on to win or lose that match.\n\n\n\n\n\n\nFigure 3: Mean sentiment toward the eventual winner, the loser and other players in linked threads.\n\n\n\n\n\n\n\n\n\n\n\n\n\nThread type\nWinner\nLoser\nOther players\nMentions\n\n\n\n\nMatch thread (written during the match)\n0.176\n0.112\n0.169\n291,253\n\n\nPost-match thread\n0.301\n0.191\n0.199\n52,545\n\n\nResult post\n0.298\n0.248\n0.212\n27,756\n\n\n\n\nSentiment follows the result. In every thread type the eventual winner is discussed more positively than the loser.\nThe gap appears during the match. Match threads are written live, before the result is known, and the eventual loser already gets clearly lower sentiment (0.11 vs 0.18). Fans react to how the match is going.\nAfter the match, the winner gets the praise. Post-match threads have the largest gap (0.30 vs 0.19).\n\nThis is direct evidence for question 2: fan sentiment responds to on-court results."
+  },
+  {
+    "objectID": "cluster.html",
+    "href": "cluster.html",
+    "title": "Spark Cluster Usage",
     "section": "",
-    "text": "Note\n\n\n\nTODO: nickname dictionary and handling of ambiguous surnames."
+    "text": "Milestone 1 (data conversion, cleaning, EDA) ran on a single EC2 instance in Spark local mode. Milestone 2, the sentiment scoring of 1.8 million comments and the attention model, ran on a managed Spark cluster on Amazon EMR. The same scripts run in both places; only the input and output paths (local disk or S3) and the Spark settings differ."
   },
   {
-    "objectID": "nlp.html#sentiment-scoring",
-    "href": "nlp.html#sentiment-scoring",
-    "title": "NLP: Player Sentiment",
-    "section": "Sentiment scoring",
-    "text": "Sentiment scoring\n\n\n\n\n\n\nNote\n\n\n\nTODO: VADER in a pandas UDF, tennis-slang lexicon, hand-check of ~100 comments."
+    "objectID": "cluster.html#what-runs-where",
+    "href": "cluster.html#what-runs-where",
+    "title": "Spark Cluster Usage",
+    "section": "What runs where",
+    "text": "What runs where\n\n\n\n\n\nflowchart LR\n  A[\"EC2 instance&lt;br/&gt;(development, launcher)\"] -- \"1. upload code\" --&gt; S3[(\"S3 bucket\")]\n  A -- \"2. aws emr create-cluster\" --&gt; P\n  subgraph EMR[\"EMR cluster (auto-terminates)\"]\n    P[\"Primary node&lt;br/&gt;Spark driver, YARN\"] --&gt; C1[\"Core node 1&lt;br/&gt;executor, 4 cores\"]\n    P --&gt; C2[\"Core node 2&lt;br/&gt;executor, 4 cores\"]\n  end\n  S3 -- \"parquet in\" --&gt; C1 & C2\n  C1 & C2 -- \"results out\" --&gt; S3\n  S3 -- \"3. download tables\" --&gt; A\n\n\n\n\n\n\n\nPrimary node: runs YARN (the cluster’s resource manager) and the Spark driver, which splits each job into tasks.\nCore nodes: each runs one Spark executor that reads its share of the data from S3 and does the work.\nS3 holds everything: input parquet, code, results and the cluster logs. Nothing has to be copied onto the cluster by hand, and nothing is lost when it shuts down."
   },
   {
-    "objectID": "nlp.html#big-3-sentiment-timeline",
-    "href": "nlp.html#big-3-sentiment-timeline",
-    "title": "NLP: Player Sentiment",
-    "section": "Big 3 sentiment timeline",
-    "text": "Big 3 sentiment timeline\n\n\n\n\n\n\nNote\n\n\n\nTODO: weekly sentiment per player annotated with key results."
+    "objectID": "cluster.html#cluster-configuration",
+    "href": "cluster.html#cluster-configuration",
+    "title": "Spark Cluster Usage",
+    "section": "Cluster configuration",
+    "text": "Cluster configuration\n\n\n\n\n\n\n\nService\nAmazon EMR 7.2.0 (Spark 3.5.1, YARN, Java 17), region us-east-1\n\n\nNodes\n1 primary + 2 core, all m5.xlarge (4 vCPU, 16 GB RAM), on-demand\n\n\nExecutors\n2 (one per core node), 4 cores and about 10 GB memory each: 8 worker cores\n\n\nSpark settings\nmaximizeResourceAllocation, default parallelism 16, client deploy mode\n\n\nPython packages\nInstalled by a bootstrap action into a virtual environment on every node\n\n\nJobs\nTwo EMR steps, each one spark-submit: 05 sentiment, then 06 attention model\n\n\nShutdown\n--auto-terminate: the cluster terminates itself when the last step ends\n\n\nLogs\nWritten to s3://&lt;bucket&gt;/emr-logs/\n\n\n\nFor comparison, the development machine was one EC2 instance with 2 vCPUs and 7.6 GB RAM, running Spark in local mode (local[2])."
+  },
+  {
+    "objectID": "cluster.html#how-a-run-works",
+    "href": "cluster.html#how-a-run-works",
+    "title": "Spark Cluster Usage",
+    "section": "How a run works",
+    "text": "How a run works\nThe whole run is one command on the EC2 instance, code/emr/run_emr.sh:\n\nUpload the code to S3: the two job scripts and a zip of the shared modules (player dictionary, sentiment functions, Spark helpers), which Spark puts on every worker’s Python path with --py-files.\nCreate the cluster with aws emr create-cluster, in the same network as the EC2 instance, with the bootstrap action, the Spark settings and both steps attached.\nBootstrap. Before Spark starts, every node runs bootstrap.sh, which creates a Python virtual environment and installs VADER, pandas, numpy and pyarrow. Spark is configured to use that Python on the driver and all executors.\nRun the steps one after the other. Each reads parquet from S3 and writes its result tables back to S3.\nAuto-terminate, then download the result tables to the EC2 instance, from where they are committed to this website’s repository."
+  },
+  {
+    "objectID": "cluster.html#the-full-run",
+    "href": "cluster.html#the-full-run",
+    "title": "Spark Cluster Usage",
+    "section": "The full run",
+    "text": "The full run\n\n\n\n\n\n\nFigure 1: Timeline of the full run on the EMR cluster.\n\n\n\n\n\n\n\n\n\n\n\n\n\nStep\nStart (UTC)\nEnd (UTC)\nDuration\nStatus\n\n\n\n\nCluster created, nodes provisioned and bootstrapped\n20:59\n21:03:38\nabout 4 min\n\n\n\n05 sentiment (full data)\n21:03:38\n21:09:24\n5 min 46 s\nCompleted\n\n\n06 attention model\n21:09:29\n21:12:29\n3 min 0 s\nCompleted\n\n\nCluster terminated\n\n21:14:23\n\nAll steps completed\n\n\n\nInside the jobs, each script records the time of every stage:\n\n\n\n\n\n\n\nSentiment job stage\nSeconds\n\n\n\n\nRead 1.8M comments from S3, find player mentions (25 regular expressions), repartition\n195.5\n\n\nScore 771,560 mentions with VADER (pandas UDF) and write them to S3\n111.3\n\n\nSummary tables, winner vs loser join, hand-check sample\n14.0\n\n\nTotal\n320.8\n\n\n\n\nEvidence that the work was distributed\nThe YARN logs on S3 list the containers YARN started for each job:\n== application_1795899755633_0001   (05 sentiment)\n   container_1795899755633_0001_01_000001/   YARN application master\n   container_1795899755633_0001_01_000002/   executor (core node)\n   container_1795899755633_0001_01_000004/   executor (core node)\n== application_1795899755633_0002   (06 attention model)\n   container_1795899755633_0002_01_000001/   YARN application master\n   container_1795899755633_0002_01_000002/   executor (core node)\n   container_1795899755633_0002_01_000004/   executor (core node)\nBoth jobs ran on two executors on the two core nodes. (Container 3 was allocated and released unused, which is normal for YARN.)"
+  },
+  {
+    "objectID": "cluster.html#cluster-vs-single-machine",
+    "href": "cluster.html#cluster-vs-single-machine",
+    "title": "Spark Cluster Usage",
+    "section": "Cluster vs single machine",
+    "text": "Cluster vs single machine\nThe attention model ran on both setups with the same data and code, so its stages can be compared directly:\n\n\n\n\n\n\nFigure 2: Time per stage of the attention model on the EC2 instance and on EMR.\n\n\n\n\n\n\n\n\n\n\n\n\nStage\nEC2, 2 cores\nEMR, 8 cores\nSpeed-up\n\n\n\n\nFeature engineering\n15.2 s\n13.9 s\n1.1×\n\n\nLinear regression\n10.8 s\n7.6 s\n1.4×\n\n\nRandom forest (200 trees)\n14.2 s\n7.0 s\n2.0×\n\n\nGBT 3-fold cross-validation (12 fits + final refit)\n257.5 s\n128.6 s\n2.0×\n\n\nTotal\n297.7 s\n157.1 s\n1.9×\n\n\n\nThe cross-validation, which fits 12 models and dominates the runtime, runs twice as fast. The model data is small (4,271 rows), so much of each step is Spark scheduling overhead rather than computation, and four times the cores gives about twice the speed.\nThe sentiment job shows a bigger difference because it is real computation on large data. On the EC2 instance, the 1% sample (8,058 mentions) took 17.2 s to score, about 470 mentions per second. On EMR, the full data (771,560 mentions) took 111.3 s, about 6,900 mentions per second, roughly 15 times the throughput. (The sample run includes start-up overhead that a full run would spread out, so the true single-machine rate is somewhat higher; at the sample rate, scoring the full data on the EC2 instance would take around 25–30 minutes.)"
+  },
+  {
+    "objectID": "cluster.html#cost",
+    "href": "cluster.html#cost",
+    "title": "Spark Cluster Usage",
+    "section": "Cost",
+    "text": "Cost\n\n\n\n\n\n\n\nPrice\nAbout $0.72 per hour for the cluster (3 × m5.xlarge at $0.192 + EMR fee $0.048 per node-hour, us-east-1 list prices)\n\n\nFull run\n15 minutes, about $0.18\n\n\nAll cluster runs for this milestone\nAbout 35 minutes in total (two failed bootstraps, one sample test, one full run), about $0.40\n\n\n\nAuto-termination is what keeps the cost this low: the cluster exists only while it works, and a failed run shuts down within minutes."
+  },
+  {
+    "objectID": "cluster.html#problems-solved-along-the-way",
+    "href": "cluster.html#problems-solved-along-the-way",
+    "title": "Spark Cluster Usage",
+    "section": "Problems solved along the way",
+    "text": "Problems solved along the way\n\n\n\nProblem\nCause\nFix\n\n\n\n\npandas UDF crashed on the EC2 instance (DirectByteBuffer ... not available)\nUbuntu’s default Java 21 is not supported by the Arrow library in Spark 3.5\nLocal runs use Java 17 (sparkjob.py)\n\n\nBootstrap failed (numpy.dtype size changed)\nEMR’s system Python has an old numpy; the installed pandas needed a newer one\nInstall packages into a separate virtual environment on every node and point Spark to it\n\n\nPython modules not found on workers\nShared code must be shipped to every executor\n--py-files common.zip on EMR, addPyFile in local mode\n\n\nSpark History Server timed out in the Learner Lab console\nConsole limitation\nExecutor usage taken from the YARN container logs on S3 instead\n\n\n\nEach failed bootstrap terminated the cluster within about three minutes, so the fixes cost only cents. A one-percent sample run on the cluster checked the whole setup before the full run."
+  },
+  {
+    "objectID": "cluster.html#screenshots",
+    "href": "cluster.html#screenshots",
+    "title": "Spark Cluster Usage",
+    "section": "Screenshots",
+    "text": "Screenshots\n\n\n\nCluster summary during bootstrapping: EMR 7.2.0, Spark 3.5.1, 1 primary and 2 core nodes, logs on S3.\n\n\n\n\n\nInstance groups: one primary and two core nodes, on-demand.\n\n\n\n\n\nBootstrap action that installs the Python packages on every node.\n\n\n\n\n\nThe two steps waiting while the cluster starts.\n\n\n\n\n\nBoth steps completed."
   },
   {
     "objectID": "eda.html",
@@ -144,62 +235,34 @@
     "href": "index.html#site-map",
     "title": "What Makes Tennis Fans Talk?",
     "section": "Site map",
-    "text": "Site map\n\n\n\nPage\nContents\n\n\n\n\nData\nSources, size, and how the data is stored and processed\n\n\nEDA\nComment volume over time, mentions per player, thread-to-match linking\n\n\nNLP\nPlayer mention extraction and VADER sentiment\n\n\nML\nSpark MLlib model of match-thread attention\n\n\nConclusion\nFindings and takeaways for schedulers and broadcasters"
+    "text": "Site map\n\n\n\nPage\nContents\n\n\n\n\nData\nSources, size, and how the data is stored and processed\n\n\nEDA\nComment volume over time, mentions per player, thread-to-match linking\n\n\nNLP\nPlayer mention extraction and VADER sentiment\n\n\nML\nSpark MLlib model of match-thread attention\n\n\nCluster\nHow milestone 2 ran on an Amazon EMR Spark cluster: setup, timing, cost\n\n\nConclusion\nFindings and takeaways for schedulers and broadcasters"
   },
   {
     "objectID": "ml.html",
     "href": "ml.html",
     "title": "ML: What Drives Match Attention?",
     "section": "",
-    "text": "Note\n\n\n\nTODO: ranking gap, round, Grand Slam flag, number of sets, upset flag, Big 3 flag."
+    "text": "Question 1: which features of a match make fans talk about it: who is playing, how surprising the result is, or how big the moment is?\nThe model is a Spark MLlib regression, run on the EMR cluster (see Cluster). Code: code/ml/06_attention_model.py."
   },
   {
-    "objectID": "ml.html#features",
-    "href": "ml.html#features",
+    "objectID": "ml.html#data",
+    "href": "ml.html#data",
     "title": "ML: What Drives Match Attention?",
-    "section": "",
-    "text": "Note\n\n\n\nTODO: ranking gap, round, Grand Slam flag, number of sets, upset flag, Big 3 flag."
+    "section": "Data",
+    "text": "Data\nOne row per ATP or WTA match that has at least one linked r/tennis thread (match thread, post-match thread or result post; see EDA): 4,271 matches, 2012–2018.\nTarget: log(1 + total comments) across the match’s threads. Comment counts are extremely skewed (the median match has 2 comments, the biggest finals have thousands), so the model predicts the log. A difference of 1 on this scale means about 2.7 times more comments.\nFeatures describe the match only, never the discussion:\n\n\n\n\n\n\n\nFeature\nMeaning\n\n\n\n\nEvent level\nGrand Slam, Tour Finals, Masters / Premier, or other tour events (reference)\n\n\nRound\n1 = first round of a 128 draw … 7 = final\n\n\nBig 3 players\nNumber of Federer, Nadal, Djokovic in the match (0, 1 or 2)\n\n\nBest ranking (log)\nRanking of the better-ranked player\n\n\nRanking gap (log)\nDifference between the two players’ rankings\n\n\nUpset\nThe lower-ranked player won\n\n\nSets, match length, retirement\nHow long and how close the match was\n\n\nBest of five, surface, tour\nFormat and conditions; WTA = women’s match\n\n\nYear\nCaptures the subreddit’s growth\n\n\n\n“Has a Match Thread” is left out on purpose: moderators open match threads for matches they already expect to be big, so it is a consequence of attention, not a cause."
   },
   {
-    "objectID": "ml.html#model",
-    "href": "ml.html#model",
+    "objectID": "ml.html#models-and-results",
+    "href": "ml.html#models-and-results",
     "title": "ML: What Drives Match Attention?",
-    "section": "Model",
-    "text": "Model\n\n\n\n\n\n\nNote\n\n\n\nTODO: Spark MLlib regression of thread comment volume, evaluation metrics."
+    "section": "Models and results",
+    "text": "Models and results\nThe data is split 80/20 into training (3,467 matches) and test (804 matches) sets with a fixed seed. All four models are fitted in Spark MLlib inside one Pipeline (string indexing, one-hot encoding, vector assembly, model).\n\n\n\nModel\nRMSE\nMAE\nR² (test)\n\n\n\n\nBaseline: always predict the training mean\n1.92\n1.55\n0.00\n\n\nLinear regression\n1.37\n1.08\n0.49\n\n\nRandom forest (200 trees, depth 6)\n1.24\n0.99\n0.59\n\n\nGradient-boosted trees (tuned)\n1.20\n0.94\n0.61\n\n\n\nThe gradient-boosted trees were tuned with 3-fold cross-validation over tree depth (3, 5) and learning rate (0.05, 0.1); the best setting was depth 3, learning rate 0.1, 60 trees.\nFrom match facts alone, the model explains 61% of the variation in how much a match is discussed. The tree models beat the linear model, which suggests interactions (for example, a Big 3 player in a Grand Slam final is worth more than the two effects added up).\n\n\n\n\n\n\nFigure 1: Test-set predictions against actual comment volume (log scale).\n\n\n\nPredictions are pulled toward the middle. The model overestimates matches with one comment or fewer and underestimates the most discussed matches: for the 28 test matches with more than 500 comments, it predicts on average about 1.3 log units too low (roughly 3.8 times too few comments). The biggest discussions depend on things these features do not capture, such as rivalries, storylines and controversy."
   },
   {
-    "objectID": "ml.html#feature-importance",
-    "href": "ml.html#feature-importance",
+    "objectID": "ml.html#what-drives-attention",
+    "href": "ml.html#what-drives-attention",
     "title": "ML: What Drives Match Attention?",
-    "section": "Feature importance",
-    "text": "Feature importance\n\n\n\n\n\n\nNote\n\n\n\nTODO: ranked drivers of attention."
-  },
-  {
-    "objectID": "data.html#compute-environment",
-    "href": "data.html#compute-environment",
-    "title": "Data",
-    "section": "Compute environment",
-    "text": "Compute environment\n\n\n\n\n\n\n\nMachine\nOne EC2 instance in an AWS Academy Learner Lab: 2 vCPUs, 7.6 GB RAM, 96 GB disk, Ubuntu\n\n\nStorage\nOne S3 bucket. The instance reaches it through the lab’s IAM role (LabRole), so no access keys are stored on the machine\n\n\nSpark\nPySpark 3.5 in local mode: local[2] (one worker thread per core), 5 GB driver memory, 16 shuffle partitions, UTC session time zone\n\n\nOther tools\nConvoKit (download), pandas and PyArrow (small tables), matplotlib (figures), Jupyter nbconvert (runs the EDA notebook without a browser)\n\n\nCode\nThis GitHub repository, cloned on the instance. Jobs run inside tmux, so they survive a dropped SSH connection\n\n\n\nMilestone 1 runs on this single machine. The data (1.9 million posts and comments) fits comfortably, and local mode uses the same Spark DataFrame code that runs on a cluster. The cluster setup for milestone 2 is documented on its own page."
-  },
-  {
-    "objectID": "data.html#pipeline",
-    "href": "data.html#pipeline",
-    "title": "Data",
-    "section": "Pipeline",
-    "text": "Pipeline\n\n\n\n\n\nflowchart TB\n  A[\"ConvoKit&lt;br/&gt;subreddit-tennis&lt;br/&gt;(zipped JSON)\"] --&gt; B[\"01 download&lt;br/&gt;EC2 disk\"]\n  B --&gt; C[\"02 convert&lt;br/&gt;Spark: JSON to parquet\"]\n  C --&gt; D[(\"S3&lt;br/&gt;comments / threads&lt;br/&gt;1% sample\")]\n  E[\"Sackmann ATP + WTA&lt;br/&gt;match CSVs\"] --&gt; F[\"03 match data\"]\n  F --&gt; G[(\"S3&lt;br/&gt;raw/matches\")]\n  D --&gt; H[\"04 EDA notebook&lt;br/&gt;Spark\"]\n  G --&gt; H\n  H --&gt; I[(\"S3&lt;br/&gt;linked_threads&lt;br/&gt;match_attention\")]\n  H --&gt; J[\"CSVs + figures&lt;br/&gt;for this website\"]\n\n\n\n\n\n\nEach box is one script in code/eda/.\n\nStep 1: Download (01_download_corpus.py)\nconvokit.download() fetches the r/tennis corpus (194 MB zipped) and unpacks it on the instance’s disk. A ConvoKit corpus is a folder of JSON files:\n\nutterances.jsonl: one line per post or comment (1.9 million lines). This is the main table.\nconversations.json: one entry per thread, with the post title and comment count.\nusers.json, corpus.json, index.json: user and corpus metadata (not used).\n\nThe script also tries the three Big 3 fan subreddits; they turned out too small to use (see above).\n\n\nStep 2: Convert to parquet (02_convert_to_parquet.py)\nThe corpus is not loaded into ConvoKit’s own Corpus object, which holds everything in memory. Instead, Spark reads utterances.jsonl directly (spark.read.json, one JSON object per line), which works in parallel and does not depend on the machine’s memory.\nThe conversion:\n\nFlattens the nested meta field into ordinary columns (score, author_flair_text, gilded, stickied, permalink, top_level_comment, …).\nRenames fields to clearer names: root becomes thread_id, and the author column is taken from user (this older corpus format) or speaker (newer ConvoKit format).\nAdds time columns: the Unix timestamp becomes a UTC created_utc timestamp plus date, year and month.\nFlags posts: an utterance whose id equals its thread_id is the post that opened the thread (is_post); everything else is a comment.\nWrites parquet partitioned by year (comments/year=2012/, year=2013/, …). Parquet is columnar and compressed, so later jobs read only the columns they need, and a filter on year skips whole folders.\nWrites a 1% random sample (comments_sample/, fixed seed 42) for developing code quickly. Each milestone’s final numbers come from one run on the full data.\n\nconversations.json is a single JSON object keyed by thread ID rather than one object per line, so Spark cannot split it. It is small (96,033 threads), so it is read with Python’s json module, converted with pandas and saved as threads/threads.parquet. Nested fields such as gildings are stored as JSON text.\nThe parquet folders are then copied to S3 with aws s3 sync.\n\n\n\n\n\n\n\nMain columns in comments/\nMeaning\n\n\n\n\nid, thread_id, reply_to\nComment ID, the thread it belongs to, and the comment it replies to\n\n\nauthor, text\nReddit username and comment text\n\n\ncreated_utc, date, year, month\nWhen it was posted (UTC)\n\n\nscore, gilded\nNet upvotes and awards\n\n\nauthor_flair_text\nThe author’s flair, often a favourite player\n\n\nis_post\ntrue for the post that opened a thread\n\n\n\n\n\nStep 3: Match data (03_get_match_data.sh)\nThe script clones the ATP and WTA repositories, keeps the tour-level singles match files for 2010–2018 plus the 2010s weekly rankings and the player lists, and uploads the CSVs to S3 unchanged. Each match row has the tournament (name, level, surface, start date), round, both players’ names, ranks and ages, the score, and the match length in minutes.\n\n\nStep 4: Cleaning and EDA (04_eda.ipynb)\nThe notebook reads the parquet data back into Spark and does all heavy work there; only small aggregated tables (at most a few thousand rows) are converted to pandas for plotting.\nCleaning\n\nKeeps 2012–2018. The years before 2012 have too little activity (under 9,000 posts and comments in total).\nFlags posts and comments whose text is [deleted] or [removed] (about 5%). They count towards volume but are excluded from text analysis.\nStrips accents and lowercases text before any name matching, so “Čilić” and “Cilic” are the same word. Spark’s translate() maps each accented letter to its plain version.\n\nPlayer mentions. Each player in code/common/players.py has a list of names and nicknames, combined into one case-insensitive regular expression with word boundaries. Spark tests every comment against all 25 expressions (rlike), keeps the names that matched in an array, and explodes it into one row per (comment, player). A comment that names Federer and Nadal therefore counts once for each.\nThread-to-match linking. This joins 13,261 candidate threads to 45,903 matches.\n\nThreads are classified by title as match, post-match, result (titles with “vs”, “def”, “beats” or a score) or other; only the first three are candidates.\nIn each title, nicknames are replaced by surnames (“Rafa” becomes “nadal”) and the title is split into words.\nA thread is linked to a match when both players’ surnames are words in the title and the thread was posted between 1 day before and 16 days after the tournament’s start date. Players who share a surname (Serena and Venus Williams) need the name to appear twice.\nIf several matches fit, the one from the latest tournament is kept.\n\nComparing every thread with every match would mean about 600 million pairs. Instead, each title is split into one row per word and joined to the matches on the winner’s surname, an ordinary equality join that Spark handles efficiently. The loser’s surname and the date window are then checked only on those candidate pairs.\nA hand check of 100 random linked result posts found more than 90% linked to the correct match.\nOutputs. Two tables go back to S3 for milestone 2: linked_threads (one row per linked thread, with its match) and match_attention (one row per match, with the number of threads and total comments across them). Small CSVs and figures are written to this website’s folder and committed to GitHub."
-  },
-  {
-    "objectID": "data.html#storage-layout-on-s3",
-    "href": "data.html#storage-layout-on-s3",
-    "title": "Data",
-    "section": "Storage layout on S3",
-    "text": "Storage layout on S3\ns3://&lt;bucket&gt;/\n├── parquet/\n│   ├── subreddit-tennis/\n│   │   ├── comments/year=2008/ … year=2018/   all posts and comments\n│   │   ├── comments_sample/                    1% sample for development\n│   │   └── threads/                            one row per thread\n│   ├── linked_threads/                         threads joined to matches\n│   └── match_attention/                        one row per match with a thread\n└── raw/\n    └── matches/                                ATP + WTA CSVs, 2010–2018"
-  },
-  {
-    "objectID": "data.html#reproducing-the-pipeline",
-    "href": "data.html#reproducing-the-pipeline",
-    "title": "Data",
-    "section": "Reproducing the pipeline",
-    "text": "Reproducing the pipeline\nOn an Ubuntu EC2 instance with an IAM role that can write to the bucket:\nsudo apt install -y openjdk-17-jdk python3-venv\npython3 -m venv ~/venv && source ~/venv/bin/activate\npip install \"pyspark==3.5.*\" convokit pandas pyarrow matplotlib jupyterlab\nexport BUCKET=&lt;bucket&gt;\npython code/eda/01_download_corpus.py\npython code/eda/02_convert_to_parquet.py subreddit-tennis\naws s3 sync ~/data/parquet s3://$BUCKET/parquet\nbash code/eda/03_get_match_data.sh\nEDA_MODE=full jupyter nbconvert --to notebook --execute --inplace \\\n  --ExecutePreprocessor.timeout=-1 code/eda/04_eda.ipynb\nSet EDA_MODE=sample to run the notebook on the 1% sample instead."
+    "section": "What drives attention?",
+    "text": "What drives attention?\n\n\n\n\n\n\nFigure 2: Feature importance in the gradient-boosted trees model (top 12).\n\n\n\nFeature importance shows which features the trees rely on. The linear model shows the direction and size of each effect; with a log target, each coefficient converts to a percentage change in comments, holding the other features fixed:\n\n\n\nFeature\nEffect on comments (linear model)\n\n\n\n\nGrand Slam (vs other tour events)\n+377%\n\n\nEach Big 3 player in the match\n+239%\n\n\nTour Finals / Masters & Premier\n+131% / +68%\n\n\nUpset (lower-ranked player won)\n+54%\n\n\nEach round later in the draw\n+51%\n\n\nEach extra set played\n+41%\n\n\nEach year (subreddit growth)\n+6%\n\n\nWTA (women’s) match\n−39%\n\n\n\nAnswer to question 1: the size of the moment matters most, then who is playing, then surprise.\n\nThe moment. Round and event level together account for about 45% of the importance in the boosted trees. A Grand Slam match gets almost five times the comments of a regular tour match, and every round deeper adds about half again.\nThe players. Each Big 3 player multiplies attention by about 3.4, even after controlling for event, round and ranking. Rankings matter too, but less: Big 3 star power is more than being highly ranked.\nSurprise and drama. Upsets (+54%) and longer matches with more sets (+41% per set) draw more discussion, but these effects are smaller than the event and the players.\nCoverage bias. Women’s matches get about 39% fewer comments than comparable men’s matches, the same gap the EDA found in player mentions.\n\n\nLimits\n\nOnly matches with at least one linked thread are included, so the model explains how much a discussed match is discussed, not whether a match is discussed at all.\nThe year effect mixes the subreddit’s growth with changes in what fans care about.\nSome features overlap (best of five is almost the same as Grand Slam for men), so individual linear coefficients for those should be read together."
   }
 ]

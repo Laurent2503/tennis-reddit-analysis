@@ -279,6 +279,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">ML</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./cluster.html"> 
+<span class="menu-text">Cluster</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./conclusion.html"> 
 <span class="menu-text">Conclusion</span></a>
   </li>  
@@ -306,9 +310,13 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#player-mention-extraction" id="toc-player-mention-extraction" class="nav-link active" data-scroll-target="#player-mention-extraction">Player mention extraction</a></li>
-  <li><a href="#sentiment-scoring" id="toc-sentiment-scoring" class="nav-link" data-scroll-target="#sentiment-scoring">Sentiment scoring</a></li>
-  <li><a href="#big-3-sentiment-timeline" id="toc-big-3-sentiment-timeline" class="nav-link" data-scroll-target="#big-3-sentiment-timeline">Big 3 sentiment timeline</a></li>
+  <li><a href="#method" id="toc-method" class="nav-link active" data-scroll-target="#method">Method</a></li>
+  <li><a href="#who-do-fans-like" id="toc-who-do-fans-like" class="nav-link" data-scroll-target="#who-do-fans-like">Who do fans like?</a>
+  <ul class="collapse">
+  <li><a href="#the-subreddit-gets-less-positive-over-time" id="toc-the-subreddit-gets-less-positive-over-time" class="nav-link" data-scroll-target="#the-subreddit-gets-less-positive-over-time">The subreddit gets less positive over time</a></li>
+  </ul></li>
+  <li><a href="#the-big-3-over-time" id="toc-the-big-3-over-time" class="nav-link" data-scroll-target="#the-big-3-over-time">The Big 3 over time</a></li>
+  <li><a href="#winners-and-losers" id="toc-winners-and-losers" class="nav-link" data-scroll-target="#winners-and-losers">Winners and losers</a></li>
   </ul>
 </nav>
     </div>
@@ -335,53 +343,239 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="player-mention-extraction" class="level2">
-<h2 class="anchored" data-anchor-id="player-mention-extraction">Player mention extraction</h2>
-<div class="callout callout-style-default callout-note callout-titled">
+<p><strong>Question 2:</strong> how do fans feel about the players, and does it move with results?</p>
+<p>All numbers come from one run on the full r/tennis data (2012–2018) on an EMR Spark cluster (see <a href="./cluster.html">Cluster</a>). Code: <a href="https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/nlp/05_sentiment.py"><code>code/nlp/05_sentiment.py</code></a> and <a href="https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/common/sentiment.py"><code>code/common/sentiment.py</code></a>.</p>
+<table class="caption-top table">
+<tbody>
+<tr class="odd">
+<td>Comments and posts analysed (not deleted)</td>
+<td>1,800,986</td>
+</tr>
+<tr class="even">
+<td>Player mentions scored</td>
+<td>771,560</td>
+</tr>
+<tr class="odd">
+<td>Players in the dictionary</td>
+<td>25 (13 ATP, 12 WTA)</td>
+</tr>
+<tr class="even">
+<td>Positive / neutral / negative mentions</td>
+<td>53.1% / 23.8% / 23.1%</td>
+</tr>
+</tbody>
+</table>
+<section id="method" class="level2">
+<h2 class="anchored" data-anchor-id="method">Method</h2>
+<p><strong>1. Find mentions.</strong> The same name and nickname dictionary as the EDA (<a href="https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/common/players.py"><code>players.py</code></a>) is matched against every comment, after lowercasing and removing accents. A comment that names three players produces three mentions.</p>
+<p><strong>2. Score each mention with VADER.</strong> VADER is a rule-based sentiment model built for social media. Each word has a score from −4 to +4, and rules handle negation (“not good”), intensifiers (“very good”), capitals and exclamation marks. The result is a <em>compound</em> score from −1 (very negative) to +1 (very positive); the usual cut-offs are ≥ 0.05 positive and ≤ −0.05 negative.</p>
+<p><strong>3. Score only the part about the player.</strong> If a comment names one player, the whole comment is scored. If it names several, only the sentences that name this player are scored, so <em>“Nadal was great. Thiem looked lost and tanked the second set.”</em> is positive for Nadal and negative for Thiem.</p>
+<p><strong>4. Tennis-slang lexicon.</strong> VADER’s general word list misreads sports language: “he killed it”, “sick backhand” and “insane rally” score as negative, and “GOAT”, “clutch” or “tanked” are missing. A list of 38 tennis words corrects this, for example:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Comment</th>
+<th>Standard VADER</th>
+<th>With tennis lexicon</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“Federer absolutely killed it today, what a beast”</td>
+<td>−0.70</td>
+<td>+0.65</td>
+</tr>
+<tr class="even">
+<td>“That sick backhand by Čilić was insane”</td>
+<td>−0.72</td>
+<td>+0.72</td>
+</tr>
+<tr class="odd">
+<td>“Djokovic is such a choker in finals”</td>
+<td>0.00</td>
+<td>−0.54</td>
+</tr>
+<tr class="even">
+<td>“Serena got robbed by that umpire”</td>
+<td>0.00</td>
+<td>−0.46</td>
+</tr>
+</tbody>
+</table>
+<p>Every mention is scored with both versions. The lexicon changes the label (positive, neutral or negative) of <strong>1.7% of mentions</strong> (13,088 of 771,560), mostly from negative to positive (6,953) and neutral to positive (3,687). The overall averages barely move, but the corrected mentions are exactly the enthusiastic comments that matter most for a sports subreddit.</p>
+<p><strong>5. In Spark.</strong> Scoring runs in a <strong>pandas UDF</strong>: Spark sends each worker a batch of comments as a pandas table, VADER scores the batch in Python, and the scores come back as two new columns. The mentions are spread over 48 partitions so all executor cores work at once. One row per mention is saved to S3 as parquet (<code>mention_sentiment/</code>, partitioned by year) for milestone 3.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Note
+Warning
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>TODO: nickname dictionary and handling of ambiguous surnames.</p>
+<p><strong>Hand check (to be completed):</strong> 100 random mentions were exported with their text (<code>data/nlp/sentiment_hand_check.csv</code>) and labelled by hand. Result: <strong>__ of 100</strong> labels agree with the model.</p>
 </div>
 </div>
 </section>
-<section id="sentiment-scoring" class="level2">
-<h2 class="anchored" data-anchor-id="sentiment-scoring">Sentiment scoring</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+<section id="who-do-fans-like" class="level2">
+<h2 class="anchored" data-anchor-id="who-do-fans-like">Who do fans like?</h2>
+<div id="fig-players" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-players-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/nlp/sentiment_by_player.png" class="img-fluid figure-img">
 </div>
-<div class="callout-title-container flex-fill">
-Note
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-players-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Mean sentiment per player across all mentions, 2012–2018.
+</figcaption>
+</figure>
 </div>
-</div>
-<div class="callout-body-container callout-body">
-<p>TODO: VADER in a pandas UDF, tennis-slang lexicon, hand-check of ~100 comments.</p>
-</div>
-</div>
+<ul>
+<li><strong>The Big 3 are among the most positively discussed players</strong>: Federer (mean 0.229), Nadal (0.208) and Djokovic (0.202). Federer is the most positive of the three, which fits his reputation as the fan favourite.</li>
+<li><strong>Serena Williams (0.138) and Sharapova (0.121) are the least positive.</strong> Serena also has the highest share of negative mentions of any player (30%). Both were at the centre of controversies in this period (Sharapova’s 2016 doping ban; the 2018 US Open final), which the optional case study in milestone 3 will look at more closely.</li>
+<li>Sentiment is positive on average for every player, as is typical for VADER on fan forums. Differences between players are therefore more meaningful than the absolute level.</li>
+</ul>
+<section id="the-subreddit-gets-less-positive-over-time" class="level3">
+<h3 class="anchored" data-anchor-id="the-subreddit-gets-less-positive-over-time">The subreddit gets less positive over time</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>Mentions</th>
+<th>Mean sentiment</th>
+<th>Positive</th>
+<th>Negative</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2012</td>
+<td>11,377</td>
+<td>0.262</td>
+<td>59.0%</td>
+<td>20.3%</td>
+</tr>
+<tr class="even">
+<td>2013</td>
+<td>27,525</td>
+<td>0.234</td>
+<td>55.4%</td>
+<td>21.3%</td>
+</tr>
+<tr class="odd">
+<td>2014</td>
+<td>48,209</td>
+<td>0.234</td>
+<td>55.3%</td>
+<td>20.9%</td>
+</tr>
+<tr class="even">
+<td>2015</td>
+<td>93,034</td>
+<td>0.221</td>
+<td>54.8%</td>
+<td>22.0%</td>
+</tr>
+<tr class="odd">
+<td>2016</td>
+<td>123,763</td>
+<td>0.206</td>
+<td>53.8%</td>
+<td>23.0%</td>
+</tr>
+<tr class="even">
+<td>2017</td>
+<td>220,429</td>
+<td>0.194</td>
+<td>52.7%</td>
+<td>23.2%</td>
+</tr>
+<tr class="odd">
+<td>2018</td>
+<td>247,223</td>
+<td>0.178</td>
+<td>51.6%</td>
+<td>24.1%</td>
+</tr>
+</tbody>
+</table>
+<p>As r/tennis grew (22 times more player mentions in 2018 than in 2012), its tone became steadily more negative. This matters for the timeline below: a falling line for a player partly reflects the whole subreddit, so milestone 3 compares each player against the monthly average of all players.</p>
 </section>
-<section id="big-3-sentiment-timeline" class="level2">
-<h2 class="anchored" data-anchor-id="big-3-sentiment-timeline">Big 3 sentiment timeline</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+</section>
+<section id="the-big-3-over-time" class="level2">
+<h2 class="anchored" data-anchor-id="the-big-3-over-time">The Big 3 over time</h2>
+<div id="fig-big3-sentiment" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-big3-sentiment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/nlp/big3_sentiment_monthly.png" class="img-fluid figure-img">
 </div>
-<div class="callout-title-container flex-fill">
-Note
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-big3-sentiment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Mean sentiment toward Federer, Nadal and Djokovic, 3-month rolling average.
+</figcaption>
+</figure>
 </div>
+<p>The lines follow the subreddit-wide decline, with clear player-specific moves. The clearest is <strong>Djokovic in 2017</strong>: his sentiment drops to the lowest point of any Big 3 player (around 0.16) while he struggled with an elbow injury and ended his season after Wimbledon, then recovers in 2018 as he returned to win Wimbledon and the US Open. Milestone 3 annotates this timeline with each player’s Grand Slam results.</p>
+</section>
+<section id="winners-and-losers" class="level2">
+<h2 class="anchored" data-anchor-id="winners-and-losers">Winners and losers</h2>
+<p>Comments in threads that are linked to a match (see <a href="./eda.html">EDA</a>) can be split by whether the mentioned player went on to <strong>win</strong> or <strong>lose</strong> that match.</p>
+<div id="fig-winner-loser" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-winner-loser-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/nlp/winner_loser.png" class="img-fluid figure-img">
 </div>
-<div class="callout-body-container callout-body">
-<p>TODO: weekly sentiment per player annotated with key results.</p>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-winner-loser-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Mean sentiment toward the eventual winner, the loser and other players in linked threads.
+</figcaption>
+</figure>
 </div>
-</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Thread type</th>
+<th>Winner</th>
+<th>Loser</th>
+<th>Other players</th>
+<th>Mentions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Match thread (written during the match)</td>
+<td>0.176</td>
+<td>0.112</td>
+<td>0.169</td>
+<td>291,253</td>
+</tr>
+<tr class="even">
+<td>Post-match thread</td>
+<td>0.301</td>
+<td>0.191</td>
+<td>0.199</td>
+<td>52,545</td>
+</tr>
+<tr class="odd">
+<td>Result post</td>
+<td>0.298</td>
+<td>0.248</td>
+<td>0.212</td>
+<td>27,756</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Sentiment follows the result.</strong> In every thread type the eventual winner is discussed more positively than the loser.</li>
+<li><strong>The gap appears during the match.</strong> Match threads are written live, before the result is known, and the eventual loser already gets clearly lower sentiment (0.11 vs 0.18). Fans react to how the match is going.</li>
+<li><strong>After the match, the winner gets the praise.</strong> Post-match threads have the largest gap (0.30 vs 0.19).</li>
+</ul>
+<p>This is direct evidence for question 2: fan sentiment responds to on-court results.</p>
 
 
 </section>

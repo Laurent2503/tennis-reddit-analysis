@@ -51,6 +51,12 @@ def parse_args(description):
 def get_spark(app, local):
     b = SparkSession.builder.appName(app).config("spark.sql.session.timeZone", "UTC")
     if local:
+        # Spark 3.5's Arrow (used by pandas UDFs) does not work on Java 21, Ubuntu's default.
+        # Use Java 17 if it is installed (sudo apt install -y openjdk-17-jdk-headless).
+        jdk17 = sorted(Path("/usr/lib/jvm").glob("java-17-openjdk-*"))
+        if jdk17 and "17" not in os.environ.get("JAVA_HOME", ""):
+            os.environ["JAVA_HOME"] = str(jdk17[0])
+            print("using Java 17:", jdk17[0])
         # Same settings as the EDA notebook on the 2-vCPU / 7.6 GB EC2 instance.
         # The Java flags let Arrow (used by pandas UDFs) access memory on Java 17+.
         java_opts = "-Dio.netty.tryReflectionSetAccessible=true --add-opens=java.base/java.nio=ALL-UNNAMED"

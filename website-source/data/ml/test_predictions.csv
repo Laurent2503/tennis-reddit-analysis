@@ -1,0 +1,805 @@
+tour,tourney_name,round,winner_name,loser_name,has_match_thread,total_comments,label,prediction
+ATP,Basel,SF,Roger Federer,Paul Henri Mathieu,False,5,1.791759469228055,2.3732
+ATP,Tokyo,F,Kei Nishikori,Milos Raonic,True,25,3.258096538021482,1.4316
+ATP,Paris Masters,R32,Sam Querrey,Novak Djokovic,False,10,2.3978952727983707,2.6122
+ATP,Indian Wells Masters,R32,Roger Federer,Milos Raonic,False,11,2.4849066497880004,1.9523
+ATP,Cincinnati Masters,R64,Milos Raonic,Richard Gasquet,False,0,0.0,2.2603
+ATP,Cincinnati Masters,R64,Mardy Fish,Feliciano Lopez,False,0,0.0,2.1957
+ATP,Dubai,QF,Novak Djokovic,Janko Tipsarevic,False,1,0.6931471805599453,0.6959
+ATP,Shanghai Masters,R32,Roger Federer,Yen Hsun Lu,False,3,1.3862943611198906,1.725
+ATP,Roland Garros,SF,Novak Djokovic,Roger Federer,False,47,3.8712010109078907,4.3192
+ATP,Roland Garros,F,Rafael Nadal,Novak Djokovic,True,206,5.332718793265369,4.9346
+ATP,Roland Garros,R64,Gilles Simon,Brian Baker,False,6,1.9459101490553132,1.8984
+ATP,Roland Garros,R64,Richard Gasquet,Grigor Dimitrov,False,4,1.6094379124341003,1.8601
+ATP,Wimbledon,R32,Marin Cilic,Sam Querrey,False,0,0.0,2.4238
+ATP,Wimbledon,SF,Andy Murray,Jo-Wilfried Tsonga,True,97,4.584967478670572,4.1406
+ATP,US Open,R16,Andy Murray,Milos Raonic,True,10,2.3978952727983707,1.4547
+ATP,US Open,SF,Novak Djokovic,David Ferrer,True,154,5.043425116919247,4.62
+ATP,Australian Open,R16,Novak Djokovic,Lleyton Hewitt,False,0,0.0,4.0964
+ATP,Tour Finals,RR,Roger Federer,David Ferrer,True,22,3.1354942159291497,3.3603
+ATP,Beijing,F,Novak Djokovic,Jo-Wilfried Tsonga,False,1,0.6931471805599453,2.1512
+ATP,London Olympics,R32,Andy Murray,Jarkko Nieminen,True,5,1.791759469228055,0.4705
+ATP,London Olympics,R32,Jo-Wilfried Tsonga,Milos Raonic,True,48,3.8918202981106265,0.7861
+ATP,London Olympics,R32,Novak Djokovic,Andy Roddick,True,12,2.5649493574615367,1.6232
+ATP,Davis Cup WG R1: SUI vs USA,RR,John Isner,Roger Federer,False,0,0.0,3.1018
+ATP,Madrid Masters,R32,Grigor Dimitrov,Novak Djokovic,False,34,3.5553480614894135,2.9874
+ATP,Sydney,R16,Ryan Harrison,John Isner,False,3,1.3862943611198906,1.5902
+ATP,Paris Masters,R16,Roger Federer,Philipp Kohlschreiber,False,8,2.1972245773362196,1.8303
+ATP,Paris Masters,SF,David Ferrer,Rafael Nadal,True,50,3.9318256327243257,3.5018
+ATP,Miami Masters,SF,David Ferrer,Tommy Haas,True,28,3.367295829986474,2.0947
+ATP,Indian Wells Masters,R128,Ivo Karlovic,Jack Sock,False,2,1.0986122886681096,1.3254
+ATP,Indian Wells Masters,F,Rafael Nadal,Juan Martin del Potro,True,64,4.174387269895637,3.902
+ATP,Monte Carlo Masters,SF,Novak Djokovic,Fabio Fognini,True,4,1.6094379124341003,2.2965
+ATP,Rome Masters,F,Rafael Nadal,Roger Federer,True,208,5.342334251964811,4.5262
+ATP,Canada Masters,R16,Ernests Gulbis,Andy Murray,False,1,0.6931471805599453,1.258
+ATP,Cincinnati Masters,SF,John Isner,Juan Martin del Potro,True,41,3.7376696182833684,3.2301
+ATP,Barcelona,F,Rafael Nadal,Nicolas Almagro,True,13,2.639057329615259,2.833
+ATP,Shanghai Masters,R64,Tommy Haas,Sam Querrey,False,1,0.6931471805599453,1.6309
+ATP,Roland Garros,QF,David Ferrer,Tommy Robredo,False,2,1.0986122886681096,3.327
+ATP,Roland Garros,F,Rafael Nadal,David Ferrer,True,262,5.572154032177765,5.8303
+ATP,Wimbledon,R128,Novak Djokovic,Florian Mayer,False,0,0.0,1.6142
+ATP,Wimbledon,QF,Novak Djokovic,Tomas Berdych,True,71,4.276666119016055,3.5947
+ATP,Wimbledon,QF,Andy Murray,Fernando Verdasco,True,381,5.945420608606575,4.4532
+ATP,Wimbledon,SF,Andy Murray,Jerzy Janowicz,True,590,6.3818160174060985,4.8547
+ATP,US Open,QF,Richard Gasquet,David Ferrer,True,106,4.672828834461906,4.6983
+ATP,US Open,SF,Rafael Nadal,Richard Gasquet,True,134,4.90527477843843,4.9274
+ATP,US Open,F,Rafael Nadal,Novak Djokovic,True,1070,6.976348070447749,7.3943
+ATP,Australian Open,R32,Gilles Simon,Gael Monfils,False,15,2.772588722239781,2.0563
+ATP,Australian Open,R16,Novak Djokovic,Stan Wawrinka,True,257,5.552959584921617,4.391
+ATP,Australian Open,R64,Novak Djokovic,Ryan Harrison,False,2,1.0986122886681096,1.9847
+ATP,Australian Open,R64,Roger Federer,Nikolay Davydenko,False,2,1.0986122886681096,1.9142
+ATP,Tour Finals,RR,Juan Martin del Potro,Richard Gasquet,True,34,3.5553480614894135,2.4846
+ATP,Madrid Masters,R32,Rafael Nadal,Juan Monaco,False,6,1.9459101490553132,1.7972
+ATP,Madrid Masters,SF,Rafael Nadal,Roberto Bautista Agut,False,1,0.6931471805599453,2.8174
+ATP,Queen's Club,QF,Feliciano Lopez,Tomas Berdych,False,1,0.6931471805599453,2.4854
+ATP,Basel,R32,Borna Coric,Ernests Gulbis,False,1,0.6931471805599453,1.394
+ATP,Brisbane,SF,Roger Federer,Jeremy Chardy,False,18,2.9444389791664403,3.1481
+ATP,Paris Masters,QF,Milos Raonic,Roger Federer,False,14,2.70805020110221,2.4358
+ATP,Miami Masters,R64,Rafael Nadal,Lleyton Hewitt,False,16,2.833213344056216,2.2237
+ATP,Indian Wells Masters,F,Novak Djokovic,Roger Federer,True,132,4.890349128221754,5.6079
+ATP,Rome Masters,F,Novak Djokovic,Rafael Nadal,True,117,4.770684624465665,5.9796
+ATP,Canada Masters,F,Jo-Wilfried Tsonga,Roger Federer,True,130,4.875197323201151,5.023
+ATP,Doha,R32,Andy Murray,Mousa Shanan Zayed,False,3,1.3862943611198906,0.522
+ATP,Doha,R16,Florian Mayer,Andy Murray,False,16,2.833213344056216,1.2788
+ATP,Dubai,R32,Roger Federer,Benjamin Becker,False,5,1.791759469228055,2.0607
+ATP,Shanghai Masters,SF,Roger Federer,Novak Djokovic,True,226,5.424950017481403,4.9419
+ATP,Roland Garros,R32,Gael Monfils,Fabio Fognini,False,4,1.6094379124341003,2.4342
+ATP,Roland Garros,R32,Jo-Wilfried Tsonga,Jerzy Janowicz,False,4,1.6094379124341003,1.7625
+ATP,Roland Garros,R64,Richard Gasquet,Carlos Berlocq,False,0,0.0,1.5048
+ATP,Wimbledon,QF,Milos Raonic,Nick Kyrgios,True,166,5.117993812416755,4.572
+ATP,Wimbledon,SF,Roger Federer,Milos Raonic,True,265,5.583496308781699,5.797
+ATP,Wimbledon,R64,Jo-Wilfried Tsonga,Sam Querrey,False,0,0.0,2.1267
+ATP,Wimbledon,R64,Nick Kyrgios,Richard Gasquet,False,25,3.258096538021482,2.3949
+ATP,US Open,R16,Stan Wawrinka,Tommy Robredo,False,9,2.302585092994046,1.9665
+ATP,US Open,QF,Kei Nishikori,Stan Wawrinka,False,50,3.9318256327243257,4.982
+ATP,US Open,R128,Roger Federer,Marinko Matosevic,False,6,1.9459101490553132,2.0603
+ATP,Australian Open,R32,Roger Federer,Teymuraz Gabashvili,False,14,2.70805020110221,2.4113
+ATP,Australian Open,R16,Rafael Nadal,Kei Nishikori,False,3,1.3862943611198906,4.5451
+ATP,Australian Open,R16,David Ferrer,Florian Mayer,False,11,2.4849066497880004,1.9665
+ATP,Australian Open,SF,Rafael Nadal,Roger Federer,True,1732,7.457609289715606,6.6194
+ATP,Australian Open,SF,Stan Wawrinka,Tomas Berdych,True,222,5.407171771460119,5.5305
+ATP,Australian Open,R128,Roger Federer,James Duckworth,False,0,0.0,2.0603
+ATP,Australian Open,R128,Kei Nishikori,Marinko Matosevic,False,3,1.3862943611198906,1.4905
+ATP,Australian Open,R64,Damir Dzumhur,Ivan Dodig,False,2,1.0986122886681096,2.1136
+ATP,Nice,F,Ernests Gulbis,Federico Delbonis,False,0,0.0,1.4217
+ATP,Beijing,R16,Andy Murray,Pablo Cuevas,False,19,2.995732273553991,1.264
+ATP,Chennai,F,Stan Wawrinka,Edouard Roger-Vasselin,False,12,2.5649493574615367,1.6573
+ATP,Davis Cup WG QF: ITA vs GBR,RR,Fabio Fognini,Andy Murray,False,7,2.0794415416798357,1.8734
+ATP,Madrid Masters,SF,Andy Murray,Kei Nishikori,True,70,4.2626798770413155,2.4003
+ATP,Stuttgart,R16,Rafael Nadal,Marcos Baghdatis,False,11,2.4849066497880004,2.6258
+ATP,Basel,R32,Roger Federer,Mikhail Kukushkin,False,31,3.4657359027997265,2.0851
+ATP,Basel,R32,Grigor Dimitrov,Sergiy Stakhovsky,False,5,1.791759469228055,1.1569
+ATP,Basel,R16,Roger Federer,Philipp Kohlschreiber,False,28,3.367295829986474,2.4342
+ATP,Basel,QF,Roger Federer,David Goffin,False,10,2.3978952727983707,2.2318
+ATP,Basel,QF,Rafael Nadal,Marin Cilic,False,4,1.6094379124341003,2.5082
+ATP,Basel,SF,Rafael Nadal,Richard Gasquet,False,21,3.091042453358316,3.7276
+ATP,Tokyo,R32,Kei Nishikori,Borna Coric,False,16,2.833213344056216,1.2423
+ATP,Tokyo,R16,Kei Nishikori,Sam Querrey,False,2,1.0986122886681096,0.9368
+ATP,Sydney,R16,Juan Martin del Potro,Fabio Fognini,False,30,3.4339872044851463,1.5121
+ATP,Brisbane,QF,Roger Federer,James Duckworth,False,36,3.6109179126442243,1.9846
+ATP,Paris Masters,R64,Benoit Paire,Gael Monfils,False,2,1.0986122886681096,1.4822
+ATP,Paris Masters,R32,Roger Federer,Andreas Seppi,False,24,3.2188758248682006,2.1719
+ATP,Paris Masters,R16,John Isner,Roger Federer,False,14,2.70805020110221,2.973
+ATP,Paris Masters,QF,Stan Wawrinka,Rafael Nadal,False,35,3.58351893845611,2.3316
+ATP,Memphis,QF,Donald Young,Bernard Tomic,False,16,2.833213344056216,0.8984
+ATP,Miami Masters,R32,Tomas Berdych,Bernard Tomic,False,0,0.0,1.3102
+ATP,Miami Masters,R16,Novak Djokovic,Alexandr Dolgopolov,False,25,3.258096538021482,2.4641
+ATP,Miami Masters,QF,Andy Murray,Dominic Thiem,False,7,2.0794415416798357,2.5166
+ATP,Indian Wells Masters,R64,Roger Federer,Diego Schwartzman,False,9,2.302585092994046,2.3476
+ATP,Indian Wells Masters,SF,Novak Djokovic,Andy Murray,True,243,5.497168225293202,3.4176
+ATP,Indian Wells Masters,SF,Roger Federer,Milos Raonic,True,176,5.176149732573829,3.6374
+ATP,Rotterdam,R16,Gilles Muller,Grigor Dimitrov,False,3,1.3862943611198906,1.3701
+ATP,Rome Masters,SF,Novak Djokovic,David Ferrer,True,28,3.367295829986474,3.8048
+ATP,Rome Masters,SF,Roger Federer,Stan Wawrinka,True,134,4.90527477843843,3.9018
+ATP,Canada Masters,R16,John Isner,Nick Kyrgios,False,7,2.0794415416798357,1.1148
+ATP,Canada Masters,F,Andy Murray,Novak Djokovic,True,462,6.137727054086234,5.3093
+ATP,Cincinnati Masters,SF,Novak Djokovic,Alexandr Dolgopolov,False,6,1.9459101490553132,3.7667
+ATP,Cincinnati Masters,F,Roger Federer,Novak Djokovic,True,546,6.304448802421981,5.8427
+ATP,Barcelona,F,Kei Nishikori,Pablo Andujar,False,0,0.0,1.8404
+ATP,Dubai,QF,Roger Federer,Richard Gasquet,False,9,2.302585092994046,1.9846
+ATP,Shanghai Masters,R64,Nick Kyrgios,Andreas Haider Maurer,False,1,0.6931471805599453,1.2118
+ATP,Shanghai Masters,R32,Rafael Nadal,Ivo Karlovic,False,14,2.70805020110221,2.6624
+ATP,Shanghai Masters,R16,Bernard Tomic,Richard Gasquet,False,1,0.6931471805599453,1.2975
+ATP,Shanghai Masters,SF,Jo-Wilfried Tsonga,Rafael Nadal,False,17,2.8903717578961645,4.1311
+ATP,Roland Garros,R16,Novak Djokovic,Richard Gasquet,False,18,2.9444389791664403,2.7394
+ATP,Roland Garros,R64,Andy Murray,Joao Sousa,False,7,2.0794415416798357,1.3925
+ATP,Wimbledon,R32,Ivo Karlovic,Jo-Wilfried Tsonga,False,38,3.6635616461296463,2.3672
+ATP,Wimbledon,QF,Andy Murray,Vasek Pospisil,True,149,5.0106352940962555,4.7261
+ATP,Wimbledon,SF,Novak Djokovic,Richard Gasquet,True,414,6.028278520230698,5.9464
+ATP,Wimbledon,R128,Pierre Hugues Herbert,Hyeon Chung,False,0,0.0,1.4662
+ATP,Wimbledon,R128,Leonardo Mayer,Thanasi Kokkinakis,False,0,0.0,1.2572
+ATP,Wimbledon,R64,Milos Raonic,Tommy Haas,False,0,0.0,1.5179
+ATP,US Open,R32,Marin Cilic,Mikhail Kukushkin,False,0,0.0,2.7617
+ATP,US Open,QF,Stan Wawrinka,Kevin Anderson,True,107,4.68213122712422,4.9051
+ATP,US Open,R128,Roger Federer,Leonardo Mayer,False,4,1.6094379124341003,2.1656
+ATP,US Open,R64,Feliciano Lopez,Mardy Fish,False,0,0.0,2.9134
+ATP,US Open,R64,Bernard Tomic,Lleyton Hewitt,False,0,0.0,2.6253
+ATP,US Open,R32,Feliciano Lopez,Milos Raonic,False,0,0.0,2.241
+ATP,Valencia,SF,Roberto Bautista Agut,Steve Johnson,False,5,1.791759469228055,1.1144
+ATP,Australian Open,R16,Nick Kyrgios,Andreas Seppi,False,230,5.442417710521793,2.4504
+ATP,Tour Finals,RR,Roger Federer,Tomas Berdych,True,98,4.59511985013459,4.0444
+ATP,Tour Finals,RR,Andy Murray,David Ferrer,True,37,3.6375861597263857,2.6525
+ATP,Tour Finals,F,Novak Djokovic,Roger Federer,True,1315,7.182352111885263,6.1046
+ATP,Rio de Janeiro,R32,Rafael Nadal,Thomaz Bellucci,False,11,2.4849066497880004,1.8343
+ATP,Rio de Janeiro,F,David Ferrer,Fabio Fognini,False,0,0.0,2.3154
+ATP,Houston,QF,Sam Querrey,Feliciano Lopez,False,2,1.0986122886681096,1.0509
+ATP,Estoril,F,Richard Gasquet,Nick Kyrgios,False,1,0.6931471805599453,1.1517
+ATP,Beijing,QF,Rafael Nadal,Jack Sock,False,11,2.4849066497880004,2.2318
+ATP,Beijing,R32,Andreas Haider Maurer,Jo-Wilfried Tsonga,False,0,0.0,1.345
+ATP,Chennai,R32,Borna Coric,Robin Haase,False,1,0.6931471805599453,1.0037
+ATP,Munich,R32,Fabio Fognini,Maximilian Marterer,False,0,0.0,0.28
+ATP,Munich,R16,Philipp Kohlschreiber,Florian Mayer,False,0,0.0,0.3044
+ATP,Munich,R16,Alexander Zverev,Lukas Rosol,False,0,0.0,0.4031
+ATP,Queen's Club,R32,Andy Murray,Nicolas Mahut,False,0,0.0,0.8015
+ATP,Queen's Club,F,Andy Murray,Milos Raonic,False,26,3.295836866004329,2.977
+ATP,Stuttgart,R32,Juan Martin del Potro,Grigor Dimitrov,False,12,2.5649493574615367,0.7056
+ATP,Basel,QF,Mischa Zverev,Stan Wawrinka,False,3,1.3862943611198906,2.7983
+ATP,Metz,QF,David Goffin,Nicolas Mahut,False,0,0.0,0.8671
+ATP,Paris Masters,R64,Feliciano Lopez,Pierre Hugues Herbert,False,0,0.0,0.8171
+ATP,Paris Masters,R64,Jack Sock,Philipp Kohlschreiber,False,8,2.1972245773362196,1.0833
+ATP,Paris Masters,R32,Jo-Wilfried Tsonga,Albert Ramos,False,0,0.0,1.0338
+ATP,Paris Masters,QF,Milos Raonic,Jo-Wilfried Tsonga,False,0,0.0,2.2859
+ATP,Paris Masters,QF,John Isner,Jack Sock,False,4,1.6094379124341003,1.0253
+ATP,Montpellier,R16,Dustin Brown,Gilles Simon,False,4,1.6094379124341003,0.9566
+ATP,Montpellier,SF,Richard Gasquet,Dustin Brown,False,20,3.044522437723423,0.7146
+ATP,Rotterdam,R32,Ivan Dodig,Benoit Paire,False,10,2.3978952727983707,0.9566
+ATP,Rotterdam,R16,Alexander Zverev,Gilles Simon,False,15,2.772588722239781,0.9673
+ATP,Monte Carlo Masters,R32,Andy Murray,Pierre Hugues Herbert,False,0,0.0,0.9989
+ATP,Monte Carlo Masters,R32,Rafael Nadal,Aljaz Bedene,False,3,1.3862943611198906,1.9866
+ATP,Monte Carlo Masters,R16,Andy Murray,Benoit Paire,False,8,2.1972245773362196,1.3725
+ATP,Monte Carlo Masters,QF,Jo-Wilfried Tsonga,Roger Federer,False,8,2.1972245773362196,2.714
+ATP,Hamburg,R32,Thiago Monteiro,Mischa Zverev,False,5,1.791759469228055,0.4031
+ATP,Hamburg,R16,Martin Klizan,Louis Wessels,False,1,0.6931471805599453,0.3404
+ATP,Hamburg,R16,Philipp Kohlschreiber,Nicolas Kicker,False,2,1.0986122886681096,0.6083
+ATP,Canada Masters,R32,Tomas Berdych,Borna Coric,False,1,0.6931471805599453,1.1588
+ATP,Canada Masters,F,Novak Djokovic,Kei Nishikori,True,220,5.3981627015177525,5.171
+ATP,Barcelona,R32,Kei Nishikori,Thiemo De Bakker,False,0,0.0,0.5666
+ATP,Barcelona,R16,Rafael Nadal,Albert Montanes,False,2,1.0986122886681096,1.743
+ATP,Barcelona,F,Rafael Nadal,Kei Nishikori,True,208,5.342334251964811,3.9904
+ATP,Stockholm,R32,Jurgen Zopp,Benjamin Becker,False,0,0.0,0.5066
+ATP,Stockholm,R32,Dustin Brown,Gilles Muller,False,0,0.0,0.8476
+ATP,Stockholm,QF,Juan Martin del Potro,Ivo Karlovic,False,5,1.791759469228055,0.8418
+ATP,Stockholm,QF,Alexander Zverev,Tobias Kamke,False,0,0.0,0.555
+ATP,Stockholm,SF,Jack Sock,Alexander Zverev,False,3,1.3862943611198906,1.6128
+ATP,Stockholm,F,Juan Martin del Potro,Jack Sock,False,12,2.5649493574615367,1.1764
+ATP,Umag,F,Fabio Fognini,Andrej Martin,False,0,0.0,0.7309
+ATP,Delray Beach,QF,Juan Martin del Potro,Jeremy Chardy,False,8,2.1972245773362196,1.5517
+ATP,Halle,SF,Alexander Zverev,Roger Federer,False,64,4.174387269895637,4.1207
+ATP,Buenos Aires,R16,Rafael Nadal,Juan Monaco,False,0,0.0,1.8123
+ATP,St. Petersburg,R16,Mikhail Youzhny,Milos Raonic,False,4,1.6094379124341003,1.4386
+ATP,St. Petersburg,R16,Alexander Zverev,Daniil Medvedev,False,1,0.6931471805599453,0.5166
+ATP,Tour Finals,RR,Dominic Thiem,Gael Monfils,False,1,0.6931471805599453,2.2167
+ATP,Tour Finals,RR,Milos Raonic,Dominic Thiem,False,3,1.3862943611198906,2.469
+ATP,Tour Finals,RR,Novak Djokovic,David Goffin,False,1,0.6931471805599453,3.499
+ATP,Tour Finals,RR,Stan Wawrinka,Marin Cilic,False,2,1.0986122886681096,2.4962
+ATP,Houston,SF,Juan Monaco,Feliciano Lopez,False,5,1.791759469228055,0.4736
+ATP,Houston,SF,Jack Sock,John Isner,False,4,1.6094379124341003,0.6507
+ATP,Houston,F,Juan Monaco,Jack Sock,False,18,2.9444389791664403,0.973
+ATP,Nottingham,F,Steve Johnson,Pablo Cuevas,False,5,1.791759469228055,1.1641
+ATP,Bucharest,R32,Paolo Lorenzi,Diego Schwartzman,False,0,0.0,0.4031
+ATP,Bucharest,R32,Fernando Verdasco,Aldin Setkic,False,0,0.0,0.4946
+ATP,Chennai,R32,John Millman,Evgeny Donskoy,False,1,0.6931471805599453,0.6838
+ATP,Shanghai Masters,R64,Nicolas Almagro,Mikhail Youzhny,False,4,1.6094379124341003,0.9205
+ATP,Shanghai Masters,R64,Feliciano Lopez,David Ferrer,False,28,3.367295829986474,1.2707
+ATP,Roland Garros,R128,Novak Djokovic,Yen Hsun Lu,False,16,2.833213344056216,2.0115
+ATP,Roland Garros,R128,Tomas Berdych,Vasek Pospisil,False,1,0.6931471805599453,0.9212
+ATP,Roland Garros,R128,Gilles Simon,Rogerio Dutra Silva,False,4,1.6094379124341003,1.1159
+ATP,Roland Garros,R32,Viktor Troicki,Gilles Simon,False,2,1.0986122886681096,1.8597
+ATP,Roland Garros,R32,Richard Gasquet,Nick Kyrgios,False,5,1.791759469228055,1.4749
+ATP,Roland Garros,R16,Novak Djokovic,Roberto Bautista Agut,False,0,0.0,3.7847
+ATP,Wimbledon,R128,Stan Wawrinka,Taylor Fritz,False,0,0.0,0.7619
+ATP,Wimbledon,R64,Novak Djokovic,Adrian Mannarino,False,4,1.6094379124341003,2.2144
+ATP,US Open,R128,Janko Tipsarevic,Sam Querrey,False,0,0.0,1.3738
+ATP,US Open,R128,Steve Johnson,Evgeny Donskoy,False,0,0.0,1.1778
+ATP,US Open,R128,Alexander Zverev,Daniel Brands,False,0,0.0,0.8072
+ATP,US Open,R64,Kyle Edmund,Ernesto Escobedo,False,0,0.0,1.0126
+ATP,US Open,R64,Jo-Wilfried Tsonga,James Duckworth,False,1,0.6931471805599453,1.4063
+ATP,US Open,R64,Marin Cilic,Sergiy Stakhovsky,False,0,0.0,1.0971
+ATP,US Open,R64,Ryan Harrison,Milos Raonic,False,8,2.1972245773362196,1.9291
+ATP,US Open,R64,Juan Martin del Potro,Steve Johnson,False,12,2.5649493574615367,1.878
+ATP,US Open,R64,Stan Wawrinka,Alessandro Giannessi,False,2,1.0986122886681096,1.0607
+ATP,US Open,R64,Ivo Karlovic,Donald Young,False,1,0.6931471805599453,1.4009
+ATP,US Open,R64,Andy Murray,Marcel Granollers,False,3,1.3862943611198906,1.0496
+ATP,US Open,R32,Novak Djokovic,Mikhail Youzhny,False,1,0.6931471805599453,2.018
+ATP,US Open,R16,Lucas Pouille,Rafael Nadal,False,336,5.820082930352362,5.5474
+ATP,US Open,R16,Juan Martin del Potro,Dominic Thiem,False,11,2.4849066497880004,2.1423
+ATP,US Open,QF,Novak Djokovic,Jo-Wilfried Tsonga,True,544,6.300785794663244,3.6071
+ATP,Australian Open,R64,Kei Nishikori,Austin Krajicek,False,2,1.0986122886681096,0.9995
+ATP,Australian Open,R16,Kei Nishikori,Jo-Wilfried Tsonga,False,5,1.791759469228055,2.0055
+ATP,Australian Open,QF,Milos Raonic,Gael Monfils,True,287,5.662960480135946,4.6282
+ATP,Australian Open,QF,Andy Murray,David Ferrer,True,337,5.823045895483019,5.5856
+ATP,Australian Open,SF,Novak Djokovic,Roger Federer,True,3143,8.053251153549096,7.3155
+ATP,Nice,SF,Alexander Zverev,Joao Sousa,False,0,0.0,0.5674
+ATP,Winston-Salem,R32,Yen Hsun Lu,Joao Sousa,False,0,0.0,0.6173
+ATP,Winston-Salem,R32,Sam Querrey,Guillermo Garcia Lopez,False,0,0.0,0.7379
+ATP,Winston-Salem,R16,Roberto Bautista Agut,Marcos Baghdatis,False,0,0.0,0.9342
+ATP,Shenzhen,R16,Tomas Berdych,Mikhail Kukushkin,False,0,0.0,0.8876
+ATP,Shenzhen,SF,Tomas Berdych,Thomaz Bellucci,False,0,0.0,1.9292
+ATP,Shenzhen,F,Tomas Berdych,Richard Gasquet,False,6,1.9459101490553132,3.0596
+ATP,Estoril,R32,Rogerio Dutra Silva,Benjamin Becker,False,0,0.0,0.4007
+ATP,Los Cabos,R32,Marcel Granollers,Fernando Verdasco,False,0,0.0,0.6173
+ATP,Los Cabos,R16,Santiago Giraldo,Sam Querrey,False,1,0.6931471805599453,0.8511
+ATP,Antwerp,R16,Marius Copil,Steve Darcis,False,0,0.0,0.5066
+ATP,Antwerp,R16,David Goffin,Florian Mayer,False,0,0.0,0.6221
+ATP,Antwerp,QF,Richard Gasquet,Jan Lennard Struff,False,0,0.0,0.555
+ATP,Antwerp,SF,Richard Gasquet,Kyle Edmund,False,2,1.0986122886681096,0.922
+ATP,Davis Cup WG F: ARG vs CRO,RR,Marin Cilic,Federico Delbonis,False,0,0.0,1.8428
+ATP,Davis Cup WG PO: JPN vs UKR,RR,Taro Daniel,Artem Smirnov,False,0,0.0,0.5476
+ATP,Sydney,F,Viktor Troicki,Grigor Dimitrov,False,21,3.091042453358316,1.5279
+ATP,Indian Wells Masters,R128,Juan Martin del Potro,Tim Smyczek,False,19,2.995732273553991,1.0343
+ATP,Indian Wells Masters,R128,Frances Tiafoe,Taylor Fritz,False,17,2.8903717578961645,1.5406
+ATP,Indian Wells Masters,R64,Bernard Tomic,Rajeev Ram,False,6,1.9459101490553132,1.0352
+ATP,Miami Masters,R32,Grigor Dimitrov,Andy Murray,False,11,2.4849066497880004,1.9916
+ATP,Miami Masters,R32,Horacio Zeballos,Fernando Verdasco,False,20,3.044522437723423,0.9518
+ATP,Rome Masters,R32,Roger Federer,Alexander Zverev,False,15,2.772588722239781,1.9675
+ATP,Rome Masters,SF,Novak Djokovic,Kei Nishikori,False,8,2.1972245773362196,5.037
+ATP,Moscow,QF,Stephane Robert,Daniil Medvedev,False,0,0.0,0.619
+ATP,Beijing,R16,Grigor Dimitrov,Lucas Pouille,False,10,2.3978952727983707,1.166
+ATP,Brisbane,R16,Roger Federer,Tobias Kamke,False,3,1.3862943611198906,2.0599
+ATP,Brisbane,QF,Bernard Tomic,Kei Nishikori,False,21,3.091042453358316,2.583
+ATP,Madrid Masters,R16,Andy Murray,Gilles Simon,False,2,1.0986122886681096,0.992
+ATP,Madrid Masters,R16,Novak Djokovic,Roberto Bautista Agut,False,8,2.1972245773362196,1.9404
+ATP,Washington,QF,Steve Johnson,John Isner,False,6,1.9459101490553132,1.0452
+ATP,Rio de Janeiro,R16,Dominic Thiem,Diego Schwartzman,False,7,2.0794415416798357,0.4498
+ATP,Rio Olympics,R32,Juan Martin del Potro,Joao Sousa,False,14,2.70805020110221,0.7508
+ATP,Rio Olympics,R32,Kei Nishikori,John Millman,False,8,2.1972245773362196,0.7767
+ATP,Rio Olympics,R16,Andy Murray,Fabio Fognini,False,0,0.0,1.1461
+ATP,Auckland,R32,Jeremy Chardy,Artem Sitak,False,0,0.0,0.5871
+ATP,Auckland,R16,Marcos Baghdatis,Dustin Brown,False,6,1.9459101490553132,0.7555
+ATP,Auckland,F,Jack Sock,Joao Sousa,False,4,1.6094379124341003,1.4202
+ATP,Munich,R16,Jan Lennard Struff,Tommy Haas,False,0,0.0,0.2131
+ATP,Gstaad,R16,Fabio Fognini,Norbert Gombos,False,1,0.6931471805599453,0.5602
+ATP,Gstaad,R16,Robin Haase,Thiago Monteiro,False,0,0.0,0.3418
+ATP,Gstaad,R16,David Goffin,Radu Albot,False,4,1.6094379124341003,0.3949
+ATP,Gstaad,SF,Yannick Hanfmann,Robin Haase,False,0,0.0,0.4806
+ATP,Newport,QF,Peter Gojowczyk,Ivo Karlovic,False,1,0.6931471805599453,0.7819
+ATP,Newport,F,John Isner,Matthew Ebden,False,0,0.0,0.9564
+ATP,Bastad,R16,Alexandr Dolgopolov,Horacio Zeballos,False,0,0.0,0.3638
+ATP,Bastad,SF,Alexandr Dolgopolov,Andrey Kuznetsov,False,0,0.0,0.2517
+ATP,Kitzbuhel,R32,Philipp Kohlschreiber,Facundo Bagnis,False,0,0.0,0.3888
+ATP,Kitzbuhel,R32,Jiri Vesely,Yannick Hanfmann,False,0,0.0,0.3418
+ATP,Kitzbuhel,R32,Sebastian Ofner,Nikoloz Basilashvili,False,0,0.0,0.3394
+ATP,Kitzbuhel,SF,Joao Sousa,Sebastian Ofner,False,0,0.0,0.4134
+ATP,Stuttgart,R32,Peter Gojowczyk,Nikoloz Basilashvili,False,0,0.0,0.716
+ATP,Stuttgart,R32,Benoit Paire,Viktor Troicki,False,0,0.0,0.5963
+ATP,Stuttgart,R32,Philipp Kohlschreiber,Marcos Baghdatis,False,0,0.0,0.5661
+ATP,Geneva,R32,Steve Johnson,Stephane Robert,False,0,0.0,0.283
+ATP,Geneva,R16,Kei Nishikori,Mikhail Kukushkin,False,0,0.0,0.4179
+ATP,Geneva,R16,Sam Querrey,Franko Skugor,False,0,0.0,0.3091
+ATP,Basel,SF,Roger Federer,David Goffin,False,23,3.1780538303479458,3.4321
+ATP,Metz,R32,Yannick Maden,Nicolas Kicker,False,0,0.0,0.6249
+ATP,Metz,R16,Peter Gojowczyk,Gilles Simon,False,0,0.0,0.6029
+ATP,Paris Masters,R32,John Isner,Diego Schwartzman,False,14,2.70805020110221,1.2042
+ATP,Paris Masters,R32,Rafael Nadal,Hyeon Chung,False,1,0.6931471805599453,2.2122
+ATP,Montpellier,R32,Daniil Medvedev,Tobias Kamke,False,0,0.0,0.4863
+ATP,Montpellier,R16,Jo-Wilfried Tsonga,Pierre Hugues Herbert,False,0,0.0,0.6737
+ATP,Montpellier,R16,Daniil Medvedev,Fernando Verdasco,False,2,1.0986122886681096,0.6689
+ATP,Montpellier,QF,Alexander Zverev,Jeremy Chardy,False,7,2.0794415416798357,0.7541
+ATP,Memphis,R16,Donald Young,Reilly Opelka,False,2,1.0986122886681096,0.4863
+ATP,Monte Carlo Masters,QF,Albert Ramos,Marin Cilic,False,0,0.0,2.5505
+ATP,Hamburg,F,Leonardo Mayer,Florian Mayer,False,24,3.2188758248682006,0.8559
+ATP,Canada Masters,R64,Borna Coric,Mikhail Youzhny,False,1,0.6931471805599453,0.7828
+ATP,Canada Masters,R32,Jared Donaldson,Benoit Paire,False,1,0.6931471805599453,0.8709
+ATP,Canada Masters,R16,Denis Shapovalov,Rafael Nadal,False,206,5.332718793265369,3.6813
+ATP,Barcelona,R16,Dominic Thiem,Daniel Evans,False,0,0.0,0.4578
+ATP,Barcelona,QF,Rafael Nadal,Hyeon Chung,False,12,2.5649493574615367,1.2033
+ATP,Stockholm,R16,Yuichi Sugita,Marcos Baghdatis,False,0,0.0,0.6717
+ATP,Umag,R16,Fabio Fognini,Nicolas Kicker,False,0,0.0,0.4415
+ATP,Doha,R32,Jo-Wilfried Tsonga,Andrey Kuznetsov,False,2,1.0986122886681096,0.7524
+ATP,Doha,QF,Novak Djokovic,Radek Stepanek,False,1,0.6931471805599453,1.8625
+ATP,Doha,F,Novak Djokovic,Andy Murray,True,1226,7.112327444710911,6.1562
+ATP,Dubai,R16,Gael Monfils,Daniel Evans,False,4,1.6094379124341003,0.7961
+ATP,Dubai,R16,Evgeny Donskoy,Roger Federer,False,23,3.1780538303479458,3.1614
+ATP,Marseille,R16,Gilles Simon,Julien Benneteau,False,0,0.0,0.7662
+ATP,Marseille,R16,Richard Gasquet,Mikhail Youzhny,False,0,0.0,0.6077
+ATP,Marseille,R16,Gael Monfils,Sergiy Stakhovsky,False,0,0.0,0.6737
+ATP,Marseille,QF,Lucas Pouille,Daniil Medvedev,False,1,0.6931471805599453,0.729
+ATP,Delray Beach,R32,Guillermo Garcia Lopez,Dustin Brown,False,0,0.0,0.4678
+ATP,Delray Beach,R32,Juan Martin del Potro,Kevin Anderson,False,11,2.4849066497880004,0.597
+ATP,Delray Beach,SF,Jack Sock,Donald Young,False,2,1.0986122886681096,0.5369
+ATP,Halle,R32,Richard Gasquet,Gael Monfils,False,0,0.0,0.9691
+ATP,Halle,R32,Roger Federer,Yuichi Sugita,False,5,1.791759469228055,1.9651
+ATP,Buenos Aires,R32,Alexandr Dolgopolov,Janko Tipsarevic,False,2,1.0986122886681096,0.3418
+ATP,Buenos Aires,R16,Kei Nishikori,Diego Schwartzman,False,2,1.0986122886681096,0.7371
+ATP,Buenos Aires,SF,Kei Nishikori,Carlos Berlocq,False,1,0.6931471805599453,1.6862
+ATP,St. Petersburg,R32,Guido Pella,Dusan Lajovic,False,0,0.0,0.4863
+ATP,St. Petersburg,R16,Jo-Wilfried Tsonga,Joao Sousa,False,0,0.0,0.7913
+ATP,St. Petersburg,R16,Fabio Fognini,Mikhail Youzhny,False,0,0.0,0.6607
+ATP,St. Petersburg,R16,Viktor Troicki,Guido Pella,False,0,0.0,0.7999
+ATP,St. Petersburg,SF,Damir Dzumhur,Jan Lennard Struff,False,0,0.0,0.3234
+ATP,Tour Finals,RR,David Goffin,Rafael Nadal,False,0,0.0,3.5579
+ATP,Tour Finals,SF,Grigor Dimitrov,Jack Sock,False,1,0.6931471805599453,3.5827
+ATP,Chennai,R16,Benoit Paire,Yuki Bhambri,False,0,0.0,0.5479
+ATP,Shanghai Masters,R16,Grigor Dimitrov,Sam Querrey,False,1,0.6931471805599453,1.1739
+ATP,Shanghai Masters,F,Roger Federer,Rafael Nadal,True,1760,7.473637108496206,7.0364
+ATP,Roland Garros,R128,Gael Monfils,Dustin Brown,False,11,2.4849066497880004,0.8734
+ATP,Roland Garros,R128,Dominic Thiem,Bernard Tomic,False,38,3.6635616461296463,0.6965
+ATP,Roland Garros,R128,Novak Djokovic,Marcel Granollers,False,1,0.6931471805599453,1.7829
+ATP,Roland Garros,R64,Steve Johnson,Borna Coric,False,44,3.8066624897703196,1.0447
+ATP,Roland Garros,R32,Pablo Carreno Busta,Grigor Dimitrov,False,0,0.0,1.5641
+ATP,Roland Garros,R32,Horacio Zeballos,David Goffin,False,0,0.0,1.4451
+ATP,Roland Garros,R32,Albert Ramos,Lucas Pouille,False,0,0.0,1.9503
+ATP,Roland Garros,R16,Marin Cilic,Kevin Anderson,False,0,0.0,0.899
+ATP,Roland Garros,QF,Dominic Thiem,Novak Djokovic,True,1444,7.275864600546533,4.9318
+ATP,Roland Garros,F,Rafael Nadal,Stan Wawrinka,True,4126,8.325306029752582,7.1902
+ATP,Wimbledon,R128,Milos Raonic,Jan Lennard Struff,False,0,0.0,0.7956
+ATP,Wimbledon,R64,Kei Nishikori,Sergiy Stakhovsky,False,0,0.0,1.2665
+ATP,Wimbledon,R64,Dudi Sela,John Isner,False,34,3.5553480614894135,2.4647
+ATP,Wimbledon,R64,Novak Djokovic,Adam Pavlasek,False,1,0.6931471805599453,2.3934
+ATP,Wimbledon,R32,Sam Querrey,Jo-Wilfried Tsonga,False,0,0.0,2.5017
+ATP,Wimbledon,R32,Grigor Dimitrov,Dudi Sela,False,0,0.0,1.2941
+ATP,Wimbledon,R32,Adrian Mannarino,Gael Monfils,False,29,3.4011973816621555,2.5406
+ATP,Wimbledon,QF,Tomas Berdych,Novak Djokovic,True,547,6.306275286948016,4.4196
+ATP,Wimbledon,SF,Marin Cilic,Sam Querrey,True,1932,7.566828479208331,6.1368
+ATP,US Open,R64,Roger Federer,Mikhail Youzhny,True,50,3.9318256327243257,4.7389
+ATP,US Open,R32,David Goffin,Gael Monfils,False,1,0.6931471805599453,1.7363
+ATP,US Open,R32,Roger Federer,Feliciano Lopez,True,230,5.442417710521793,2.3269
+ATP,US Open,R16,Juan Martin del Potro,Dominic Thiem,False,75,4.330733340286331,2.7647
+ATP,US Open,QF,Rafael Nadal,Andrey Rublev,True,1340,7.201170883281678,4.7576
+ATP,US Open,SF,Rafael Nadal,Juan Martin del Potro,True,3517,8.165647925297504,7.0777
+ATP,Australian Open,R128,Bernard Tomic,Thomaz Bellucci,False,2,1.0986122886681096,1.0147
+ATP,Australian Open,R128,Marin Cilic,Jerzy Janowicz,False,0,0.0,1.2703
+ATP,Australian Open,R32,Milos Raonic,Gilles Simon,False,2,1.0986122886681096,1.2836
+ATP,Australian Open,QF,Grigor Dimitrov,David Goffin,True,283,5.648974238161206,4.2837
+ATP,Australian Open,F,Roger Federer,Rafael Nadal,True,13867,9.537339306804913,10.0647
+ATP,Atlanta,R32,John Millman,Frances Tiafoe,False,6,1.9459101490553132,0.6249
+ATP,Winston-Salem,R64,Julien Benneteau,Pierre Hugues Herbert,False,0,0.0,0.3748
+ATP,Winston-Salem,R64,Thiago Monteiro,Alexandr Dolgopolov,False,0,0.0,0.3505
+ATP,Winston-Salem,R64,Marcos Baghdatis,Ricardas Berankis,False,0,0.0,0.3199
+ATP,Winston-Salem,R32,Julien Benneteau,Pablo Carreno Busta,False,0,0.0,1.0145
+ATP,Winston-Salem,R32,Jan Lennard Struff,Pablo Cuevas,False,0,0.0,0.6329
+ATP,Winston-Salem,R32,Taylor Fritz,Yuichi Sugita,False,0,0.0,0.5713
+ATP,Winston-Salem,R16,Hyeon Chung,Julien Benneteau,False,0,0.0,0.663
+ATP,Winston-Salem,R16,Roberto Bautista Agut,Marcos Baghdatis,False,0,0.0,0.6077
+ATP,Shenzhen,QF,Damir Dzumhur,Alexander Zverev,False,4,1.6094379124341003,2.5762
+ATP,Quito,R32,Santiago Giraldo,Benjamin Becker,False,1,0.6931471805599453,0.3418
+ATP,Quito,R16,Renzo Olivo,Santiago Giraldo,False,0,0.0,0.516
+ATP,Quito,QF,Paolo Lorenzi,Rajeev Ram,False,0,0.0,0.3313
+ATP,Istanbul,R16,Bernard Tomic,Rogerio Dutra Silva,False,2,1.0986122886681096,0.3418
+ATP,Sofia,R32,Cedrik Marcel Stebe,Teymuraz Gabashvili,False,0,0.0,0.7225
+ATP,Sofia,R32,Viktor Troicki,Cem Ilkel,False,0,0.0,0.5235
+ATP,Sofia,R16,Viktor Troicki,Robin Haase,False,0,0.0,0.7555
+ATP,Sofia,QF,Grigor Dimitrov,Viktor Troicki,False,3,1.3862943611198906,0.6942
+ATP,Los Cabos,R16,Sam Querrey,Evan King,False,0,0.0,0.6607
+ATP,Los Cabos,R16,Adrian Mannarino,Bjorn Fratangelo,False,0,0.0,0.5792
+ATP,Chengdu,R32,Thiago Monteiro,Yibing Wu,False,0,0.0,0.4812
+ATP,Chengdu,R32,Jared Donaldson,Stefanos Tsitsipas,False,0,0.0,0.5778
+ATP,Chengdu,R32,Marcos Baghdatis,Vasek Pospisil,False,0,0.0,0.6693
+ATP,Chengdu,R32,Nikoloz Basilashvili,Viktor Troicki,False,0,0.0,0.8332
+ATP,Chengdu,R32,Taylor Fritz,Di Wu,False,0,0.0,0.4341
+ATP,Chengdu,R16,Jared Donaldson,Kyle Edmund,False,0,0.0,0.7849
+ATP,Chengdu,R16,Marcos Baghdatis,Peter Gojowczyk,False,0,0.0,0.6443
+ATP,Budapest,SF,Aljaz Bedene,Laslo Djere,False,0,0.0,0.3025
+ATP,Antalya,R16,Ramkumar Ramanathan,Dominic Thiem,False,44,3.8066624897703196,1.7908
+ATP,Lyon,R16,Milos Raonic,Denis Istomin,False,0,0.0,0.4179
+ATP,Laver Cup,RR,Marin Cilic,Frances Tiafoe,False,6,1.9459101490553132,0.7623
+ATP,Davis Cup WG F: BEL vs FRA,RR,David Goffin,Jo-Wilfried Tsonga,False,11,2.4849066497880004,1.3801
+ATP,Davis Cup WG SF: FRA vs SRB,RR,Dusan Lajovic,Lucas Pouille,False,2,1.0986122886681096,1.0041
+ATP,Sydney,SF,Daniel Evans,Andrey Kuznetsov,False,2,1.0986122886681096,0.6162
+ATP,Acapulco,QF,Rafael Nadal,Yoshihito Nishioka,False,1,0.6931471805599453,1.9233
+ATP,Indian Wells Masters,R16,Nick Kyrgios,Novak Djokovic,False,157,5.062595033026967,2.8024
+ATP,Indian Wells Masters,QF,Stan Wawrinka,Dominic Thiem,False,7,2.0794415416798357,2.6519
+ATP,Miami Masters,R32,Roger Federer,Juan Martin del Potro,False,26,3.295836866004329,2.1892
+ATP,Miami Masters,QF,Nick Kyrgios,Alexander Zverev,True,18,2.9444389791664403,1.2485
+ATP,Miami Masters,SF,Roger Federer,Nick Kyrgios,True,77,4.356708826689592,5.5758
+ATP,Rome Masters,R64,Kyle Edmund,Joao Sousa,False,0,0.0,0.6386
+ATP,Rome Masters,R64,Ryan Harrison,Jared Donaldson,False,0,0.0,0.6953
+ATP,Rome Masters,R64,Benoit Paire,Nicolas Mahut,False,0,0.0,0.7657
+ATP,Rome Masters,R32,Roberto Bautista Agut,Pablo Carreno Busta,False,0,0.0,0.7769
+ATP,Rome Masters,R32,Rafael Nadal,Nicolas Almagro,False,2,1.0986122886681096,1.7268
+ATP,Rome Masters,QF,John Isner,Marin Cilic,False,0,0.0,2.5505
+ATP,Rome Masters,F,Alexander Zverev,Novak Djokovic,True,915,6.82001636467413,5.1917
+ATP,s Hertogenbosch,R32,Daniil Medvedev,Robin Haase,False,0,0.0,0.7291
+ATP,s Hertogenbosch,R16,Marin Cilic,Janko Tipsarevic,False,0,0.0,1.0561
+ATP,s Hertogenbosch,QF,Alexander Zverev,Julien Benneteau,False,1,0.6931471805599453,0.4488
+ATP,s Hertogenbosch,SF,Ivo Karlovic,Marin Cilic,False,1,0.6931471805599453,2.5764
+ATP,s Hertogenbosch,F,Gilles Muller,Ivo Karlovic,False,3,1.3862943611198906,1.1497
+ATP,Moscow,R16,Andreas Seppi,Philipp Kohlschreiber,False,0,0.0,0.7535
+ATP,Beijing,QF,Rafael Nadal,John Isner,False,8,2.1972245773362196,1.8354
+ATP,Brisbane,R32,Diego Schwartzman,Sam Querrey,False,0,0.0,0.6579
+ATP,Brisbane,R16,Stan Wawrinka,Viktor Troicki,False,0,0.0,0.7623
+ATP,Brisbane,R16,Grigor Dimitrov,Nicolas Mahut,False,0,0.0,0.7613
+ATP,Brisbane,SF,Grigor Dimitrov,Milos Raonic,False,9,2.302585092994046,2.4388
+ATP,Brisbane,F,Grigor Dimitrov,Kei Nishikori,False,15,2.772588722239781,2.9789
+ATP,Madrid Masters,R32,Rafael Nadal,Fabio Fognini,False,4,1.6094379124341003,2.9399
+ATP,Madrid Masters,R16,David Goffin,Milos Raonic,False,0,0.0,1.0603
+ATP,Madrid Masters,R16,Alexander Zverev,Tomas Berdych,False,0,0.0,0.7762
+ATP,Madrid Masters,QF,Rafael Nadal,David Goffin,False,42,3.7612001156935624,2.0719
+ATP,Cincinnati Masters,R64,Juan Martin del Potro,Tomas Berdych,False,4,1.6094379124341003,1.2118
+ATP,Cincinnati Masters,R16,Grigor Dimitrov,Juan Martin del Potro,False,1,0.6931471805599453,0.9356
+ATP,Cincinnati Masters,R16,Rafael Nadal,Albert Ramos,False,3,1.3862943611198906,2.2393
+ATP,Cincinnati Masters,F,Grigor Dimitrov,Nick Kyrgios,True,534,6.282266746896006,2.4392
+ATP,Washington,R32,Yuki Bhambri,Gael Monfils,False,18,2.9444389791664403,0.9701
+ATP,Auckland,R32,Hyeon Chung,Tennys Sandgren,False,0,0.0,0.7068
+ATP,Auckland,R32,Lukas Lacko,Stefanos Tsitsipas,False,0,0.0,0.7983
+ATP,Auckland,R16,David Ferrer,Joao Sousa,False,0,0.0,0.7704
+ATP,Auckland,QF,David Ferrer,Hyeon Chung,False,6,1.9459101490553132,0.7033
+ATP,Munich,R32,Maximilian Marterer,Dustin Brown,False,2,1.0986122886681096,0.6036
+ATP,Munich,R16,Roberto Bautista Agut,Casper Ruud,False,0,0.0,0.2298
+ATP,Munich,R16,Martin Klizan,Mirza Basic,False,1,0.6931471805599453,0.6894
+ATP,Queen's Club,R32,Novak Djokovic,John Millman,False,8,2.1972245773362196,2.3153
+ATP,Queen's Club,R32,Stan Wawrinka,Cameron Norrie,False,27,3.332204510175204,0.5037
+ATP,Newport,R32,Ivo Karlovic,Alex De Minaur,False,2,1.0986122886681096,0.9589
+ATP,Newport,R16,Dudi Sela,Ivo Karlovic,False,4,1.6094379124341003,0.7234
+ATP,Bastad,SF,Fabio Fognini,Fernando Verdasco,False,0,0.0,0.5924
+ATP,Basel,QF,Daniil Medvedev,Stefanos Tsitsipas,False,19,2.995732273553991,0.9306
+ATP,Basel,SF,Roger Federer,Daniil Medvedev,False,0,0.0,3.3471
+ATP,Vienna,R32,Kei Nishikori,Frances Tiafoe,False,0,0.0,0.6926
+ATP,Vienna,QF,Kei Nishikori,Dominic Thiem,False,7,2.0794415416798357,2.4389
+ATP,Metz,R32,Ricardas Berankis,Maximilian Marterer,False,0,0.0,1.0322
+ATP,Metz,R32,Yannick Maden,Mischa Zverev,False,0,0.0,0.7983
+ATP,Metz,R32,Ugo Humbert,Bernard Tomic,False,1,0.6931471805599453,0.7068
+ATP,Paris Masters,R16,Kei Nishikori,Kevin Anderson,False,29,3.4011973816621555,1.3879
+ATP,Marrakech,R32,Mischa Zverev,Paolo Lorenzi,False,0,0.0,0.5152
+ATP,Marrakech,QF,Kyle Edmund,Malek Jaziri,False,0,0.0,0.5396
+ATP,Marrakech,SF,Kyle Edmund,Richard Gasquet,False,0,0.0,0.4759
+ATP,Montpellier,R32,Karen Khachanov,David Ferrer,False,1,0.6931471805599453,1.0981
+ATP,Montpellier,SF,Richard Gasquet,David Goffin,False,1,0.6931471805599453,2.5749
+ATP,Rotterdam,F,Roger Federer,Grigor Dimitrov,False,42,3.7612001156935624,4.6065
+ATP,Monte Carlo Masters,R64,Novak Djokovic,Dusan Lajovic,False,109,4.700480365792417,2.5226
+ATP,Monte Carlo Masters,R32,Marin Cilic,Fernando Verdasco,False,0,0.0,0.6517
+ATP,Monte Carlo Masters,R16,Grigor Dimitrov,Philipp Kohlschreiber,False,0,0.0,1.0564
+ATP,Monte Carlo Masters,QF,Kei Nishikori,Marin Cilic,False,0,0.0,2.5825
+ATP,Hamburg,F,Nikoloz Basilashvili,Leonardo Mayer,False,13,2.639057329615259,1.1601
+ATP,Canada Masters,R16,Rafael Nadal,Stan Wawrinka,False,1,0.6931471805599453,2.502
+ATP,Canada Masters,SF,Stefanos Tsitsipas,Kevin Anderson,False,150,5.017279836814924,3.66
+ATP,New York,R32,Ivo Karlovic,Jared Donaldson,False,0,0.0,0.6656
+ATP,New York,R32,Ryan Harrison,Donald Young,False,1,0.6931471805599453,0.7704
+ATP,Barcelona,QF,Stefanos Tsitsipas,Dominic Thiem,False,7,2.0794415416798357,1.8199
+ATP,Stockholm,R32,Denis Shapovalov,Peter Polansky,False,0,0.0,0.8675
+ATP,Stockholm,R16,Fabio Fognini,Lukas Lacko,False,0,0.0,0.6455
+ATP,Stockholm,R16,Hyeon Chung,Denis Kudla,False,0,0.0,0.7049
+ATP,Stockholm,R16,Ernests Gulbis,Denis Shapovalov,False,4,1.6094379124341003,0.8711
+ATP,Stockholm,R16,John Isner,Bradley Klahn,False,0,0.0,0.9972
+ATP,Stockholm,QF,Stefanos Tsitsipas,Philipp Kohlschreiber,False,4,1.6094379124341003,0.7907
+ATP,Stockholm,F,Stefanos Tsitsipas,Ernests Gulbis,False,18,2.9444389791664403,1.0196
+ATP,Doha,R32,Richard Gasquet,Victor Estrella,False,0,0.0,0.7751
+ATP,Doha,R16,Dominic Thiem,Aljaz Bedene,False,0,0.0,0.8218
+ATP,Doha,QF,Andrey Rublev,Borna Coric,False,1,0.6931471805599453,0.7033
+ATP,Marseille,R16,Nicolas Mahut,Gilles Muller,False,1,0.6931471805599453,1.0572
+ATP,Marseille,R16,Lucas Pouille,Pierre Hugues Herbert,False,0,0.0,0.804
+ATP,Marseille,QF,Lucas Pouille,Filip Krajinovic,False,0,0.0,0.9492
+ATP,Delray Beach,R32,Juan Martin del Potro,Jeremy Chardy,False,0,0.0,0.4848
+ATP,Delray Beach,R32,Milos Raonic,Taro Daniel,False,1,0.6931471805599453,0.6272
+ATP,Delray Beach,R32,Donald Young,Ramkumar Ramanathan,False,1,0.6931471805599453,0.6597
+ATP,Delray Beach,R32,Reilly Opelka,Ryan Harrison,False,2,1.0986122886681096,0.6979
+ATP,Delray Beach,R32,Jack Sock,John Patrick Smith,False,0,0.0,0.8218
+ATP,Delray Beach,R16,Denis Shapovalov,Jared Donaldson,False,11,2.4849066497880004,1.0328
+ATP,Delray Beach,R16,Evgeny Donskoy,Donald Young,False,1,0.6931471805599453,0.6656
+ATP,Delray Beach,R16,Peter Gojowczyk,John Isner,False,1,0.6931471805599453,1.3057
+ATP,Delray Beach,F,Frances Tiafoe,Peter Gojowczyk,False,15,2.772588722239781,1.0125
+ATP,Halle,R32,Roberto Bautista Agut,Jan Lennard Struff,False,0,0.0,0.3629
+ATP,Halle,R32,Kei Nishikori,Matthias Bachinger,False,0,0.0,0.3629
+ATP,Halle,QF,Roger Federer,Matthew Ebden,False,17,2.8903717578961645,1.6748
+ATP,Halle,F,Borna Coric,Roger Federer,False,157,5.062595033026967,4.9064
+ATP,Buenos Aires,R32,Gael Monfils,Pablo Cuevas,False,0,0.0,0.5372
+ATP,Buenos Aires,R32,Fernando Verdasco,Thiago Monteiro,False,0,0.0,0.5152
+ATP,Buenos Aires,SF,Dominic Thiem,Gael Monfils,False,1,0.6931471805599453,1.7264
+ATP,St. Petersburg,R32,Jan Lennard Struff,Andrey Rublev,False,2,1.0986122886681096,0.7704
+ATP,St. Petersburg,R16,Roberto Bautista Agut,Mikhail Youzhny,False,0,0.0,0.9972
+ATP,St. Petersburg,QF,Roberto Bautista Agut,Marco Cecchinato,False,0,0.0,0.8833
+ATP,St. Petersburg,SF,Dominic Thiem,Roberto Bautista Agut,False,1,0.6931471805599453,1.9742
+ATP,Houston,R32,Ivo Karlovic,Taro Daniel,False,2,1.0986122886681096,0.5152
+ATP,Houston,R32,Steve Johnson,Ernesto Escobedo,False,1,0.6931471805599453,0.6523
+ATP,Houston,R16,Steve Johnson,Frances Tiafoe,False,3,1.3862943611198906,0.5152
+ATP,Houston,SF,Tennys Sandgren,Ivo Karlovic,False,3,1.3862943611198906,0.4759
+ATP,Shanghai Masters,QF,Roger Federer,Kei Nishikori,False,100,4.61512051684126,2.3825
+ATP,Roland Garros,R128,Richard Gasquet,Andreas Seppi,False,0,0.0,1.142
+ATP,Roland Garros,R128,Grigor Dimitrov,Mohamed Safwat,False,1,0.6931471805599453,0.3608
+ATP,Roland Garros,R64,Damir Dzumhur,Radu Albot,False,7,2.0794415416798357,1.5215
+ATP,Roland Garros,R64,Alexander Zverev,Dusan Lajovic,False,5,1.791759469228055,1.2393
+ATP,Roland Garros,R32,Karen Khachanov,Lucas Pouille,False,1,0.6931471805599453,1.814
+ATP,Roland Garros,R16,Rafael Nadal,Maximilian Marterer,False,0,0.0,2.9746
+ATP,Roland Garros,SF,Dominic Thiem,Marco Cecchinato,True,520,6.255750041753367,3.6153
+ATP,Wimbledon,R128,Radu Albot,Pablo Carreno Busta,False,46,3.8501476017100584,2.1111
+ATP,Wimbledon,R128,Stan Wawrinka,Grigor Dimitrov,False,91,4.5217885770490405,2.3257
+ATP,Wimbledon,R128,Bernard Tomic,Hubert Hurkacz,False,28,3.367295829986474,1.3478
+ATP,Wimbledon,R64,Rafael Nadal,Mikhail Kukushkin,False,23,3.1780538303479458,2.6688
+ATP,Wimbledon,R32,Juan Martin del Potro,Benoit Paire,False,1,0.6931471805599453,1.3945
+ATP,Wimbledon,R16,Novak Djokovic,Karen Khachanov,False,5,1.791759469228055,3.1293
+ATP,Wimbledon,R16,Kei Nishikori,Ernests Gulbis,False,2,1.0986122886681096,2.5316
+ATP,US Open,R64,Fernando Verdasco,Andy Murray,False,80,4.394449154672439,1.6998
+ATP,US Open,R16,Rafael Nadal,Nikoloz Basilashvili,False,14,2.70805020110221,5.2557
+ATP,US Open,R16,John Millman,Roger Federer,False,705,6.559615237493242,6.1632
+ATP,US Open,QF,Rafael Nadal,Dominic Thiem,True,7681,8.94663520890585,7.8576
+ATP,US Open,QF,Kei Nishikori,Marin Cilic,True,1287,7.160845906664299,6.4549
+ATP,Australian Open,R128,Joao Sousa,Dustin Brown,False,1,0.6931471805599453,1.2703
+ATP,Australian Open,R128,Denis Shapovalov,Stefanos Tsitsipas,False,1,0.6931471805599453,1.1459
+ATP,Australian Open,R128,Lukas Lacko,Milos Raonic,False,16,2.833213344056216,1.8442
+ATP,Australian Open,R64,Alexandr Dolgopolov,Matthew Ebden,False,0,0.0,1.3935
+ATP,Australian Open,R64,Grigor Dimitrov,Mackenzie Mcdonald,False,8,2.1972245773362196,1.8611
+ATP,Australian Open,R64,Nick Kyrgios,Viktor Troicki,False,77,4.356708826689592,1.4175
+ATP,Australian Open,R32,Rafael Nadal,Damir Dzumhur,False,2,1.0986122886681096,2.608
+ATP,Australian Open,R16,Tennys Sandgren,Dominic Thiem,False,186,5.231108616854587,3.4177
+ATP,Atlanta,R16,Nick Kyrgios,Noah Rubin,False,3,1.3862943611198906,0.7115
+ATP,Atlanta,QF,Matthew Ebden,Marcos Baghdatis,False,0,0.0,0.5926
+ATP,Atlanta,SF,John Isner,Matthew Ebden,False,0,0.0,2.2935
+ATP,Rio de Janeiro,QF,Fernando Verdasco,Dominic Thiem,False,6,1.9459101490553132,2.1119
+ATP,Shenzhen,R16,Pierre Hugues Herbert,Stefanos Tsitsipas,False,2,1.0986122886681096,0.98
+ATP,Shenzhen,SF,Pierre Hugues Herbert,Alex De Minaur,False,3,1.3862943611198906,1.038
+ATP,Quito,R16,Gael Monfils,Casper Ruud,False,0,0.0,0.6736
+ATP,Istanbul,R16,Paolo Lorenzi,Marco Trungelliti,False,0,0.0,0.6261
+ATP,Istanbul,QF,Taro Daniel,Rogerio Dutra Silva,False,0,0.0,0.6631
+ATP,Estoril,R32,Frances Tiafoe,Tennys Sandgren,False,4,1.6094379124341003,0.7045
+ATP,Estoril,R16,Frances Tiafoe,Gilles Muller,False,1,0.6931471805599453,0.7219
+ATP,Estoril,QF,Frances Tiafoe,Simone Bolelli,False,0,0.0,0.5047
+ATP,Estoril,QF,Stefanos Tsitsipas,Roberto Carballes Baena,False,2,1.0986122886681096,0.7532
+ATP,Estoril,SF,Frances Tiafoe,Pablo Carreno Busta,False,5,1.791759469228055,0.4561
+ATP,Sofia,R16,Gilles Muller,Andreas Seppi,False,1,0.6931471805599453,1.0566
+ATP,Sofia,F,Mirza Basic,Marius Copil,False,5,1.791759469228055,1.2577
+ATP,Los Cabos,R32,Elias Ymer,Ivo Karlovic,False,0,0.0,0.6597
+ATP,Antwerp,R32,Feliciano Lopez,Frances Tiafoe,False,3,1.3862943611198906,0.7763
+ATP,Antwerp,R16,Diego Schwartzman,Cameron Norrie,False,2,1.0986122886681096,0.9972
+ATP,Antwerp,R16,Gilles Simon,Mackenzie Mcdonald,False,4,1.6094379124341003,0.6866
+ATP,Antwerp,R16,Richard Gasquet,Jiri Vesely,False,0,0.0,0.804
+ATP,Antalya,QF,Gael Monfils,Guillermo Garcia Lopez,False,2,1.0986122886681096,0.4206
+ATP,Antalya,SF,Damir Dzumhur,Jiri Vesely,False,0,0.0,0.2486
+ATP,Lyon,R16,John Isner,Radu Albot,False,2,1.0986122886681096,0.0691
+ATP,Laver Cup,RR,Alexander Zverev,Kevin Anderson,False,0,0.0,1.034
+ATP,Laver Cup,RR,Kevin Anderson,Novak Djokovic,False,26,3.295836866004329,2.6375
+ATP,Davis Cup WG R1: CAN vs CRO,RR,Borna Coric,Denis Shapovalov,False,10,2.3978952727983707,0.7259
+ATP,Davis Cup WG SF: FRA vs ESP,RR,Lucas Pouille,Roberto Bautista Agut,False,0,0.0,1.4472
+ATP,Davis Cup WG QF: FRA vs ITA,RR,Lucas Pouille,Andreas Seppi,False,0,0.0,1.0109
+ATP,Davis Cup WG QF: FRA vs ITA,RR,Lucas Pouille,Fabio Fognini,False,0,0.0,0.8284
+ATP,Davis Cup WG R1: FRA vs NED,RR,Richard Gasquet,Robin Haase,False,0,0.0,1.203
+ATP,Davis Cup WG PO: CAN vs NED,RR,Denis Shapovalov,Robin Haase,False,3,1.3862943611198906,1.3159
+ATP,Sydney,R16,Alex De Minaur,Damir Dzumhur,False,0,0.0,0.9371
+ATP,Sydney,QF,Alex De Minaur,Feliciano Lopez,False,17,2.8903717578961645,0.6371
+ATP,Sydney,QF,Fabio Fognini,Adrian Mannarino,False,0,0.0,1.0279
+ATP,Sydney,SF,Daniil Medvedev,Fabio Fognini,False,0,0.0,0.8586
+ATP,Sydney,F,Daniil Medvedev,Alex De Minaur,False,0,0.0,1.4093
+ATP,Indian Wells Masters,R64,Dominic Thiem,Stefanos Tsitsipas,False,0,0.0,1.2913
+ATP,Indian Wells Masters,R32,Pablo Cuevas,Dominic Thiem,False,13,2.639057329615259,1.645
+ATP,Miami Masters,R64,Benoit Paire,Novak Djokovic,False,80,4.394449154672439,3.1861
+ATP,Miami Masters,R16,Alexander Zverev,Nick Kyrgios,False,0,0.0,0.9961
+ATP,Rome Masters,R64,Kei Nishikori,Feliciano Lopez,False,1,0.6931471805599453,0.7571
+ATP,Rome Masters,R32,Alexander Zverev,Matteo Berrettini,False,0,0.0,0.5825
+ATP,s Hertogenbosch,F,Richard Gasquet,Jeremy Chardy,False,0,0.0,0.778
+ATP,Moscow,SF,Karen Khachanov,Daniil Medvedev,False,1,0.6931471805599453,0.9018
+ATP,Moscow,F,Karen Khachanov,Adrian Mannarino,False,0,0.0,1.257
+ATP,Beijing,SF,Nikoloz Basilashvili,Kyle Edmund,False,2,1.0986122886681096,0.8105
+ATP,Eastbourne,R16,Kyle Edmund,Andy Murray,False,1,0.6931471805599453,0.3629
+ATP,Eastbourne,QF,Mikhail Kukushkin,Kyle Edmund,False,0,0.0,1.0928
+ATP,Brisbane,R32,Kyle Edmund,Denis Shapovalov,False,5,1.791759469228055,0.9214
+ATP,Brisbane,R16,Alex De Minaur,Milos Raonic,False,34,3.5553480614894135,0.98
+ATP,Brisbane,R16,Grigor Dimitrov,John Millman,False,0,0.0,1.351
+ATP,Madrid Masters,R32,Rafael Nadal,Gael Monfils,False,16,2.833213344056216,1.9774
+ATP,Cincinnati Masters,R64,Lucas Pouille,Andy Murray,False,5,1.791759469228055,0.9346
+ATP,Cincinnati Masters,R64,David Goffin,Stefanos Tsitsipas,False,4,1.6094379124341003,1.3057
+ATP,Cincinnati Masters,SF,Roger Federer,David Goffin,False,18,2.9444389791664403,3.9277
+WTA,Montreal,F,Petra Kvitova,Na Li,False,0,0.0,1.3087
+WTA,Dubai,R32,Julia Goerges,Svetlana Kuznetsova,False,0,0.0,1.564
+WTA,Roland Garros,SF,Sara Errani,Samantha Stosur,False,0,0.0,2.7197
+WTA,Nuremberg,F,Simona Halep,Andrea Petkovic,False,0,0.0,1.0562
+WTA,Madrid,F,Serena Williams,Maria Sharapova,True,10,2.3978952727983707,2.5261
+WTA,Toronto,F,Serena Williams,Sorana Cirstea,True,5,1.791759469228055,1.5843
+WTA,Tokyo,R32,Venus Williams,Victoria Azarenka,False,0,0.0,0.9076
+WTA,Australian Open,SF,Na Li,Maria Sharapova,True,40,3.713572066704308,3.8578
+WTA,Australian Open,R128,Maria Sharapova,Olga Puchkova,False,3,1.3862943611198906,0.3107
+WTA,Roland Garros,QF,Maria Sharapova,Jelena Jankovic,False,14,2.70805020110221,2.3486
+WTA,Roland Garros,F,Serena Williams,Maria Sharapova,True,78,4.3694478524670215,4.9541
+WTA,Wimbledon,R16,Sabine Lisicki,Serena Williams,False,7,2.0794415416798357,1.9309
+WTA,Wimbledon,F,Marion Bartoli,Sabine Lisicki,True,369,5.91350300563827,5.5157
+WTA,Miami,SF,Serena Williams,Maria Sharapova,False,20,3.044522437723423,1.7155
+WTA,Brisbane,F,Serena Williams,Victoria Azarenka,False,2,1.0986122886681096,2.124
+WTA,Montreal,R16,Serena Williams,Lucie Safarova,False,0,0.0,0.5498
+WTA,Montreal,R16,Carla Suarez Navarro,Maria Sharapova,False,1,0.6931471805599453,1.066
+WTA,Rome,R16,Ana Ivanovic,Maria Sharapova,False,2,1.0986122886681096,0.7206
+WTA,Australian Open,SF,Na Li,Eugenie Bouchard,True,93,4.543294782270004,3.4331
+WTA,Australian Open,SF,Dominika Cibulkova,Agnieszka Radwanska,True,70,4.2626798770413155,3.9444
+WTA,Australian Open,R128,Belinda Bencic,Kimiko Date Krumm,False,1,0.6931471805599453,1.304
+WTA,Roland Garros,R16,Eugenie Bouchard,Angelique Kerber,False,17,2.8903717578961645,0.9138
+WTA,Roland Garros,SF,Maria Sharapova,Eugenie Bouchard,True,136,4.919980925828125,3.4663
+WTA,Roland Garros,R64,Ana Ivanovic,Elina Svitolina,False,0,0.0,1.5617
+WTA,Wimbledon,R32,Sabine Lisicki,Ana Ivanovic,False,0,0.0,1.7733
+WTA,US Open,R32,Sara Errani,Venus Williams,False,11,2.4849066497880004,1.8504
+WTA,US Open,R16,Caroline Wozniacki,Maria Sharapova,False,68,4.23410650459726,1.7467
+WTA,Fed Cup WG PO: POL vs SUI,RR,Urszula Radwanska,Martina Hingis,False,6,1.9459101490553132,0.5482
+WTA,Rome,QF,Maria Sharapova,Victoria Azarenka,False,0,0.0,1.309
+WTA,Birmingham,F,Angelique Kerber,Karolina Pliskova,False,4,1.6094379124341003,1.6714
+WTA,Stuttgart,F,Angelique Kerber,Caroline Wozniacki,False,30,3.4339872044851463,3.1905
+WTA,New Haven,F,Petra Kvitova,Lucie Safarova,False,15,2.772588722239781,3.2805
+WTA,Stanford,QF,Angelique Kerber,Agnieszka Radwanska,False,6,1.9459101490553132,2.2789
+WTA,Madrid,R64,Maria Sharapova,Timea Bacsinszky,False,0,0.0,0.4338
+WTA,Madrid,F,Petra Kvitova,Svetlana Kuznetsova,True,20,3.044522437723423,2.6053
+WTA,Indian Wells,R128,Lin Zhu,Francesca Schiavone,False,37,3.6375861597263857,1.1675
+WTA,Miami,R64,Caroline Wozniacki,Madison Brengle,False,1,0.6931471805599453,0.5348
+WTA,Doha,F,Lucie Safarova,Victoria Azarenka,False,1,0.6931471805599453,1.7403
+WTA,Australian Open,R32,Madison Keys,Petra Kvitova,False,0,0.0,1.194
+WTA,Australian Open,R16,Venus Williams,Agnieszka Radwanska,False,0,0.0,1.8258
+WTA,Australian Open,QF,Serena Williams,Dominika Cibulkova,True,62,4.143134726391533,3.0717
+WTA,Australian Open,QF,Maria Sharapova,Eugenie Bouchard,True,143,4.969813299576001,2.7979
+WTA,Australian Open,SF,Serena Williams,Madison Keys,True,233,5.455321115357702,3.7397
+WTA,Australian Open,R64,Kate Makarova,Roberta Vinci,False,0,0.0,1.4334
+WTA,Roland Garros,QF,Lucie Safarova,Garbine Muguruza,False,0,0.0,1.6577
+WTA,Roland Garros,F,Serena Williams,Lucie Safarova,True,338,5.82600010738045,5.3332
+WTA,Wimbledon,R32,Maria Sharapova,Irina Camelia Begu,False,0,0.0,0.5179
+WTA,Wimbledon,SF,Garbine Muguruza,Agnieszka Radwanska,True,157,5.062595033026967,3.6633
+WTA,Wimbledon,R64,Maria Sharapova,Richel Hogenkamp,False,0,0.0,0.5888
+WTA,Wimbledon,R32,Serena Williams,Heather Watson,False,41,3.7376696182833684,1.1399
+WTA,US Open,R16,Serena Williams,Madison Keys,False,1,0.6931471805599453,1.0107
+WTA,US Open,R16,Simona Halep,Sabine Lisicki,False,10,2.3978952727983707,1.4082
+WTA,US Open,QF,Simona Halep,Victoria Azarenka,True,231,5.44673737166631,3.5459
+WTA,US Open,R32,Venus Williams,Belinda Bencic,False,2,1.0986122886681096,1.8581
+WTA,Luxembourg,R32,Caroline Wozniacki,Madison Brengle,False,2,1.0986122886681096,0.3239
+WTA,Luxembourg,SF,Petra Kvitova,Lauren Davis,False,0,0.0,0.1236
+WTA,Rabat,R32,Laura Robson,Ghita Benhadi,False,0,0.0,-0.0284
+WTA,Istanbul,R32,Cristina Andreea Mitu,Yanina Wickmayer,False,0,0.0,0.1269
+WTA,Stuttgart,R16,Garbine Muguruza,Timea Babos,False,0,0.0,0.2201
+WTA,Stuttgart,R16,Petra Kvitova,Monica Niculescu,False,0,0.0,0.6404
+WTA,Stuttgart,R16,Agnieszka Radwanska,Andrea Petkovic,False,0,0.0,0.7212
+WTA,Hong Kong,R32,Venus Williams,Risa Ozaki,False,3,1.3862943611198906,0.3239
+WTA,Hong Kong,QF,Caroline Wozniacki,Qiang Wang,False,0,0.0,0.2819
+WTA,Hong Kong,F,Caroline Wozniacki,Kristina Mladenovic,False,3,1.3862943611198906,1.1
+WTA,Wuhan,R16,Agnieszka Radwanska,Caroline Wozniacki,False,0,0.0,0.3609
+WTA,Wuhan,R16,Simona Halep,Yaroslava Shvedova,False,0,0.0,0.3609
+WTA,Wuhan,QF,Petra Kvitova,Johanna Konta,False,0,0.0,0.4402
+WTA,Wuhan,F,Petra Kvitova,Dominika Cibulkova,False,15,2.772588722239781,1.1101
+WTA,Nottingham,R32,Caroline Wozniacki,Cagla Buyukakcay,False,0,0.0,0.0874
+WTA,Zhuhai,RR,Barbora Strycova,Roberta Vinci,False,3,1.3862943611198906,0.7537
+WTA,Zhuhai,SF,Elina Svitolina,Johanna Konta,False,0,0.0,0.5577
+WTA,Prague,R16,Su Wei Hsieh,Ana Konjuh,False,0,0.0,0.2306
+WTA,Roland Garros,R128,Karin Knapp,Victoria Azarenka,False,4,1.6094379124341003,1.0778
+WTA,Roland Garros,R128,Petra Kvitova,Danka Kovinic,False,1,0.6931471805599453,0.6977
+WTA,Roland Garros,R16,Samantha Stosur,Simona Halep,False,0,0.0,0.7605
+WTA,Roland Garros,SF,Serena Williams,Kiki Bertens,True,88,4.48863636973214,2.4729
+WTA,Wimbledon,R128,Belinda Bencic,Tsvetana Pironkova,False,1,0.6931471805599453,0.8157
+WTA,Wimbledon,R128,Samantha Stosur,Magda Linette,False,0,0.0,0.9333
+WTA,Wimbledon,R32,Serena Williams,Annika Beck,False,1,0.6931471805599453,0.6813
+WTA,Wimbledon,R32,Madison Keys,Alize Cornet,False,0,0.0,0.499
+WTA,Wimbledon,R16,Dominika Cibulkova,Agnieszka Radwanska,False,3,1.3862943611198906,1.4942
+WTA,US Open,R128,Garbine Muguruza,Elise Mertens,False,0,0.0,0.4319
+WTA,US Open,R64,Serena Williams,Vania King,False,0,0.0,0.9582
+WTA,US Open,R64,Dominika Cibulkova,Evgeniya Rodina,False,0,0.0,1.0257
+WTA,US Open,R32,Serena Williams,Johanna Larsson,False,0,0.0,0.7909
+WTA,US Open,R32,Karolina Pliskova,Anastasia Pavlyuchenkova,False,0,0.0,1.2662
+WTA,US Open,R16,Simona Halep,Carla Suarez Navarro,False,0,0.0,0.486
+WTA,US Open,R16,Anastasija Sevastova,Johanna Konta,False,0,0.0,1.6664
+WTA,US Open,SF,Karolina Pliskova,Serena Williams,True,967,6.875232087276577,4.3304
+WTA,Australian Open,R128,Serena Williams,Camila Giorgi,False,8,2.1972245773362196,0.7411
+WTA,Australian Open,R64,Victoria Azarenka,Danka Kovinic,False,1,0.6931471805599453,1.2143
+WTA,Australian Open,R32,Serena Williams,Daria Kasatkina,False,0,0.0,0.7909
+WTA,Australian Open,QF,Serena Williams,Maria Sharapova,True,480,6.175867270105761,2.9541
+WTA,Australian Open,QF,Angelique Kerber,Victoria Azarenka,True,164,5.10594547390058,2.6236
+WTA,Miami,F,Victoria Azarenka,Svetlana Kuznetsova,True,76,4.343805421853684,3.2303
+WTA,Rome,R32,Eugenie Bouchard,Angelique Kerber,False,17,2.8903717578961645,1.1709
+WTA,Rome,F,Serena Williams,Madison Keys,True,36,3.6109179126442243,3.0362
+WTA,Beijing,R64,Shuai Peng,Venus Williams,False,0,0.0,1.023
+WTA,Beijing,R16,Madison Keys,Svetlana Kuznetsova,False,0,0.0,0.7928
+WTA,Beijing,SF,Johanna Konta,Madison Keys,False,0,0.0,2.2277
+WTA,Beijing,F,Agnieszka Radwanska,Johanna Konta,False,5,1.791759469228055,3.4029
+WTA,Olympics,R16,Elina Svitolina,Serena Williams,False,0,0.0,1.3462
+WTA,Olympics,R16,Angelique Kerber,Samantha Stosur,False,1,0.6931471805599453,0.411
+WTA,Fed Cup WG F: CZE vs FRA,RR,Caroline Garcia,Petra Kvitova,False,0,0.0,0.4868
+WTA,Singapore,RR,Karolina Pliskova,Venus Williams,False,0,0.0,1.1234
+WTA,Singapore,F,Caroline Wozniacki,Venus Williams,True,111,4.718498871295094,2.875
+WTA,Stuttgart,R16,Maria Sharapova,Kate Makarova,False,1,0.6931471805599453,0.5035
+WTA,Stuttgart,SF,Laura Siegemund,Simona Halep,False,0,0.0,1.6021
+WTA,Birmingham,QF,Petra Kvitova,Kristina Mladenovic,False,0,0.0,0.4276
+WTA,Budapest,F,Timea Babos,Lucie Safarova,False,9,2.302585092994046,1.0678
+WTA,Roland Garros,R128,Garbine Muguruza,Francesca Schiavone,False,1,0.6931471805599453,0.0796
+WTA,Roland Garros,R64,Simona Halep,Tatjana Maria,False,1,0.6931471805599453,0.2271
+WTA,Roland Garros,R32,Kristina Mladenovic,Shelby Rogers,False,0,0.0,0.9946
+WTA,Roland Garros,R32,Venus Williams,Elise Mertens,False,0,0.0,0.6954
+WTA,Roland Garros,R32,Simona Halep,Daria Kasatkina,False,0,0.0,0.1945
+WTA,Roland Garros,R16,Karolina Pliskova,Veronica Cepede Royg,False,0,0.0,0.9051
+WTA,Roland Garros,SF,Simona Halep,Karolina Pliskova,True,485,6.186208623900494,3.8624
+WTA,Wimbledon,R64,Heather Watson,Anastasija Sevastova,False,0,0.0,1.605
+WTA,Wimbledon,R32,Agnieszka Radwanska,Timea Bacsinszky,False,0,0.0,1.2
+WTA,Wimbledon,R32,Johanna Konta,Maria Sakkari,False,0,0.0,0.554
+WTA,Wimbledon,QF,Venus Williams,Jelena Ostapenko,False,1,0.6931471805599453,2.3575
+WTA,Wimbledon,QF,Johanna Konta,Simona Halep,True,56,4.04305126783455,4.0715
+WTA,US Open,F,Sloane Stephens,Madison Keys,True,710,6.566672429803241,5.766
+WTA,Australian Open,R128,Eugenie Bouchard,Louisa Chirico,False,10,2.3978952727983707,0.9956
+WTA,Australian Open,R128,Coco Vandeweghe,Roberta Vinci,False,0,0.0,1.695
+WTA,Australian Open,R128,Garbine Muguruza,Marina Erakovic,False,0,0.0,0.5117
+WTA,Australian Open,R64,Garbine Muguruza,Samantha Crawford,False,0,0.0,0.7346
+WTA,Australian Open,R32,Anastasia Pavlyuchenkova,Elina Svitolina,False,0,0.0,1.7501
+WTA,Australian Open,QF,Serena Williams,Johanna Konta,True,226,5.424950017481403,2.8515
+WTA,Indian Wells,R32,Garbine Muguruza,Kayla Day,False,0,0.0,0.6641
+WTA,Miami,F,Johanna Konta,Caroline Wozniacki,True,79,4.382026634673881,2.1015
+WTA,Rome,R64,Barbora Strycova,Daria Kasatkina,False,0,0.0,0.1834
+WTA,Rome,R64,Mirjana Lucic,Lucie Safarova,False,0,0.0,0.2305
+WTA,Beijing,QF,Caroline Garcia,Elina Svitolina,False,3,1.3862943611198906,2.365
+WTA,Madrid,R32,Sorana Cirstea,Catherine Cartan Bellis,False,2,1.0986122886681096,0.1942
+WTA,Luxembourg,R32,Donna Vekic,Anna Karolina Schmiedlova,False,0,0.0,0.4487
+WTA,Hiroshima,R32,Ajla Tomljanovic,Fiona Ferro,False,0,0.0,0.338
+WTA,Hiroshima,R16,Ajla Tomljanovic,Lin Zhu,False,0,0.0,0.338
+WTA,Hiroshima,SF,Amanda Anisimova,Shuai Zhang,False,1,0.6931471805599453,0.3563
+WTA,Strasbourg,F,Anastasia Pavlyuchenkova,Dominika Cibulkova,False,0,0.0,1.8012
+WTA,New Haven,R32,Anett Kontaveit,Pauline Parmentier,False,0,0.0,0.4303
+WTA,New Haven,R16,Monica Puig,Anett Kontaveit,False,0,0.0,0.6826
+WTA,New Haven,SF,Aryna Sabalenka,Julia Goerges,False,3,1.3862943611198906,1.9651
+WTA,Dubai,R32,Angelique Kerber,Barbora Strycova,False,0,0.0,0.6256
+WTA,Dubai,R16,Elena Vesnina,Jelena Ostapenko,False,1,0.6931471805599453,0.8318
+WTA,Montreal,R64,Daria Kasatkina,Maria Sakkari,False,24,3.2188758248682006,0.5983
+WTA,Montreal,R32,Maria Sharapova,Daria Kasatkina,False,1,0.6931471805599453,0.5966
+WTA,Montreal,QF,Simona Halep,Caroline Garcia,False,27,3.332204510175204,2.0183
+WTA,Montreal,F,Simona Halep,Sloane Stephens,True,501,6.218600119691729,4.877
+WTA,Istanbul,R32,Caroline Wozniacki,Ekaterina Alexandrova,False,0,0.0,0.2717
+WTA,Stuttgart,R32,Zarina Diyas,Carina Witthoeft,False,1,0.6931471805599453,0.1934
+WTA,Stuttgart,R32,Coco Vandeweghe,Sloane Stephens,False,0,0.0,0.603
+WTA,Stuttgart,R32,Magdalena Rybarikova,Daria Kasatkina,False,0,0.0,0.3002
+WTA,Stuttgart,R16,Caroline Garcia,Marta Kostyuk,False,2,1.0986122886681096,0.4513
+WTA,Birmingham,R16,Elina Svitolina,Alize Cornet,False,3,1.3862943611198906,0.0721
+WTA,Tokyo,R16,Barbora Strycova,Anett Kontaveit,False,0,0.0,0.7841
+WTA,Tokyo,R16,Naomi Osaka,Dominika Cibulkova,False,2,1.0986122886681096,0.5312
+WTA,Tokyo,R16,Camila Giorgi,Caroline Wozniacki,False,23,3.1780538303479458,1.5572
+WTA,Wuhan,F,Aryna Sabalenka,Anett Kontaveit,False,3,1.3862943611198906,2.1378
+WTA,Tianjin,QF,Karolina Pliskova,Katie Boulter,False,1,0.6931471805599453,1.9396
+WTA,Zhuhai,R16,Aryna Sabalenka,Ashleigh Barty,False,0,0.0,0.598
+WTA,Prague,R32,Kristyna Pliskova,Aliaksandra Sasnovich,False,1,0.6931471805599453,0.2721
+WTA,Prague,SF,Petra Kvitova,Shuai Zhang,False,1,0.6931471805599453,-0.1985
+WTA,Mallorca,R32,Victoria Azarenka,Stefanie Voegele,False,1,0.6931471805599453,0.2134
+WTA,Lugano,R32,Tamara Korpatsch,Kristina Mladenovic,False,2,1.0986122886681096,0.5502
+WTA,Lugano,R16,Camila Giorgi,Alison Van Uytvanck,False,4,1.6094379124341003,0.2721
+WTA,Roland Garros,R128,Andrea Petkovic,Kristina Mladenovic,False,2,1.0986122886681096,1.2829
+WTA,Roland Garros,R128,Elina Svitolina,Ajla Tomljanovic,False,1,0.6931471805599453,0.142
+WTA,Roland Garros,R128,Alize Cornet,Sara Errani,False,1,0.6931471805599453,0.8833
+WTA,Roland Garros,R32,Garbine Muguruza,Samantha Stosur,False,1,0.6931471805599453,0.361
+WTA,Roland Garros,R32,Maria Sharapova,Karolina Pliskova,False,2,1.0986122886681096,0.8688
+WTA,Roland Garros,R16,Simona Halep,Elise Mertens,False,2,1.0986122886681096,0.6738
+WTA,Roland Garros,R16,Maria Sharapova,Serena Williams,False,187,5.236441962829949,1.1986
+WTA,Roland Garros,QF,Simona Halep,Angelique Kerber,False,15,2.772588722239781,3.2281
+WTA,Roland Garros,SF,Sloane Stephens,Madison Keys,True,151,5.0238805208462765,1.9134
+WTA,Wimbledon,R128,Aliaksandra Sasnovich,Petra Kvitova,False,14,2.70805020110221,1.0674
+WTA,Wimbledon,SF,Angelique Kerber,Jelena Ostapenko,True,314,5.752572638825633,2.7268
+WTA,Wimbledon,F,Angelique Kerber,Serena Williams,True,1816,7.504942068396171,4.7395
+WTA,US Open,QF,Serena Williams,Karolina Pliskova,True,525,6.26530121273771,3.501
+WTA,Australian Open,R128,Simona Halep,Destanee Aiava,False,1,0.6931471805599453,0.9919
+WTA,Australian Open,R128,Eugenie Bouchard,Oceane Dodin,False,0,0.0,1.3261
+WTA,Australian Open,R128,Ashleigh Barty,Aryna Sabalenka,False,18,2.9444389791664403,1.0174
+WTA,Australian Open,R128,Johanna Konta,Madison Brengle,False,0,0.0,0.9751
+WTA,Australian Open,R128,Garbine Muguruza,Jessika Ponchet,False,0,0.0,0.6508
+WTA,Australian Open,R128,Monica Puig,Samantha Stosur,False,2,1.0986122886681096,1.5462
+WTA,Australian Open,R64,Caroline Wozniacki,Jana Fett,False,15,2.772588722239781,1.2469
+WTA,Australian Open,F,Caroline Wozniacki,Simona Halep,True,3618,8.193953023563742,9.0664
+WTA,Sydney,QF,Angelique Kerber,Dominika Cibulkova,False,2,1.0986122886681096,0.5129
+WTA,Indian Wells,R32,Simona Halep,Caroline Dolehide,False,0,0.0,0.9546
+WTA,Indian Wells,F,Naomi Osaka,Daria Kasatkina,True,422,6.0473721790462776,2.0934
+WTA,Miami,R64,Victoria Azarenka,Madison Keys,False,1,0.6931471805599453,1.2708
+WTA,Miami,R32,Agnieszka Radwanska,Simona Halep,False,4,1.6094379124341003,1.784
+WTA,Rome,R64,Aleksandra Krunic,Roberta Vinci,False,1,0.6931471805599453,0.3372
+WTA,Rome,R64,Angelique Kerber,Zarina Diyas,False,1,0.6931471805599453,0.0458
+WTA,Rome,R64,Dominika Cibulkova,Francesca Schiavone,False,0,0.0,0.3661
+WTA,Rome,R64,Naomi Osaka,Victoria Azarenka,False,15,2.772588722239781,0.2811
+WTA,Rome,R32,Caroline Garcia,Timea Babos,False,0,0.0,0.1346
+WTA,Rome,R16,Anett Kontaveit,Venus Williams,False,0,0.0,0.4884
+WTA,Rome,R16,Jelena Ostapenko,Johanna Konta,False,1,0.6931471805599453,0.4995
+WTA,Rome,SF,Elina Svitolina,Anett Kontaveit,False,0,0.0,1.3569
+WTA,Beijing,QF,Caroline Wozniacki,Katerina Siniakova,False,1,0.6931471805599453,1.8666
+WTA,Beijing,SF,Anastasija Sevastova,Naomi Osaka,False,1,0.6931471805599453,1.9974
+WTA,Eastbourne,R32,Karolina Pliskova,Anastasia Pavlyuchenkova,False,0,0.0,0.28
+WTA,Eastbourne,R32,Petra Kvitova,Kateryna Bondarenko,False,0,0.0,0.0721
+WTA,Eastbourne,R32,Angelique Kerber,Dominika Cibulkova,False,0,0.0,-0.0322
+WTA,Eastbourne,QF,Caroline Wozniacki,Ashleigh Barty,False,1,0.6931471805599453,1.3662
+WTA,Brisbane,R32,Ajla Tomljanovic,Destanee Aiava,False,1,0.6931471805599453,0.4526
+WTA,Madrid,R32,Maria Sharapova,Irina Camelia Begu,False,0,0.0,0.2721
+WTA,Madrid,R32,Petra Kvitova,Monica Puig,False,0,0.0,-0.2737
+WTA,Cincinnati,R64,Alize Cornet,Jelena Ostapenko,False,0,0.0,0.742
+WTA,Cincinnati,R16,Elise Mertens,Sloane Stephens,False,0,0.0,0.9631
+WTA,Cincinnati,R16,Petra Kvitova,Kristina Mladenovic,False,0,0.0,0.4391
+WTA,Cincinnati,QF,Kiki Bertens,Elina Svitolina,False,0,0.0,1.9807
+WTA,Cincinnati,QF,Simona Halep,Lesia Tsurenko,False,0,0.0,1.9281
+WTA,Fed Cup WG2 R1: GBR vs JPN,RR,Naomi Osaka,Heather Watson,False,0,0.0,0.3805
+WTA,Fed Cup WG2 R1: RUS vs LAT,RR,Jelena Ostapenko,Anastasia Pavlyuchenkova,False,0,0.0,0.1346

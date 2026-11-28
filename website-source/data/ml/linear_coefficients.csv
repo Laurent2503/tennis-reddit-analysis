@@ -1,0 +1,18 @@
+feature,coefficient,pct_change_in_comments
+round_stage,0.4102,50.7
+wta,-0.4913,-38.8
+best_of_5,-0.2204,-19.8
+big3_players,1.2221,239.4
+log_best_rank,-0.2622,-23.1
+rank_gap,-0.123,-11.6
+upset,0.4317,54.0
+minutes,0.0007,0.1
+sets,0.3428,40.9
+retired,0.0972,10.2
+year,0.0599,6.2
+level = Tour Finals,0.8374,131.0
+level = Masters / Premier,0.5157,67.5
+level = Grand Slam,1.5627,377.2
+surface = Carpet,-1.6926,-81.6
+surface = Grass,-0.1025,-9.7
+surface = Clay,-0.3347,-28.4

@@ -1,0 +1,10 @@
+label_base,label,count
+negative,negative,176157
+negative,neutral,447
+negative,positive,6953
+neutral,negative,978
+neutral,neutral,182995
+neutral,positive,3687
+positive,negative,832
+positive,neutral,191
+positive,positive,399320

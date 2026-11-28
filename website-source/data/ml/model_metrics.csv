@@ -1,0 +1,5 @@
+model,rmse,mae,r2
+Baseline (training mean),1.9211,1.5534,-0.0028
+Linear regression,1.372,1.0797,0.4885
+Random forest,1.2352,0.9933,0.5854
+Gradient-boosted trees (CV),1.1973,0.9393,0.6105

@@ -1,0 +1,53 @@
+{
+  "cluster": {
+    "master": "yarn",
+    "executors": 0,
+    "default_parallelism": 16,
+    "executor_memory": "10356M",
+    "executor_cores": "4",
+    "spark_version": "3.5.1-amzn-0",
+    "app_id": "application_1795899755633_0002"
+  },
+  "matches": 4271,
+  "median_total_comments": 2.0,
+  "train_rows": 3467,
+  "test_rows": 804,
+  "gbt_best_params": {
+    "maxDepth": 3,
+    "stepSize": 0.1,
+    "maxIter": 60
+  },
+  "metrics": [
+    {
+      "model": "Baseline (training mean)",
+      "rmse": 1.9211,
+      "mae": 1.5534,
+      "r2": -0.0028
+    },
+    {
+      "model": "Linear regression",
+      "rmse": 1.372,
+      "mae": 1.0797,
+      "r2": 0.4885
+    },
+    {
+      "model": "Random forest",
+      "rmse": 1.2352,
+      "mae": 0.9933,
+      "r2": 0.5854
+    },
+    {
+      "model": "Gradient-boosted trees (CV)",
+      "rmse": 1.1973,
+      "mae": 0.9393,
+      "r2": 0.6105
+    }
+  ],
+  "seconds": {
+    "features": 13.9,
+    "linear_regression": 7.6,
+    "random_forest": 7.0,
+    "gbt_cross_validation": 128.6,
+    "total": 159.5
+  }
+}

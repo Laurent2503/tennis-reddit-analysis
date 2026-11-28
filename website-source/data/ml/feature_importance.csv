@@ -1,0 +1,35 @@
+model,feature,importance
+Gradient-boosted trees,round_stage,0.2584
+Gradient-boosted trees,level = Grand Slam,0.1366
+Gradient-boosted trees,big3_players,0.1106
+Gradient-boosted trees,year,0.1076
+Gradient-boosted trees,log_best_rank,0.0929
+Gradient-boosted trees,rank_gap,0.0535
+Gradient-boosted trees,sets,0.0509
+Gradient-boosted trees,level = Masters / Premier,0.0325
+Gradient-boosted trees,minutes,0.0314
+Gradient-boosted trees,level = Tour Finals,0.0306
+Gradient-boosted trees,upset,0.0304
+Gradient-boosted trees,best_of_5,0.0201
+Gradient-boosted trees,wta,0.0192
+Gradient-boosted trees,surface = Clay,0.0182
+Gradient-boosted trees,surface = Grass,0.0052
+Gradient-boosted trees,surface = Carpet,0.0019
+Gradient-boosted trees,retired,0.0
+Random forest,round_stage,0.2265
+Random forest,big3_players,0.2167
+Random forest,log_best_rank,0.1647
+Random forest,level = Grand Slam,0.0971
+Random forest,year,0.0547
+Random forest,minutes,0.0517
+Random forest,best_of_5,0.0507
+Random forest,sets,0.0427
+Random forest,rank_gap,0.0398
+Random forest,upset,0.0191
+Random forest,wta,0.0115
+Random forest,level = Masters / Premier,0.0075
+Random forest,level = Tour Finals,0.0068
+Random forest,surface = Clay,0.0064
+Random forest,surface = Grass,0.0033
+Random forest,retired,0.0006
+Random forest,surface = Carpet,0.0

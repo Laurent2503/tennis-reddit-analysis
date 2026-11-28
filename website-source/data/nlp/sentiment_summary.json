@@ -1,0 +1,30 @@
+{
+  "mode": "full",
+  "cluster": {
+    "master": "yarn",
+    "executors": 0,
+    "default_parallelism": 16,
+    "executor_memory": "10356M",
+    "executor_cores": "4",
+    "spark_version": "3.5.1-amzn-0",
+    "app_id": "application_1795899755633_0001"
+  },
+  "comments": 1800986,
+  "mentions": 771560,
+  "partitions": 48,
+  "mention_parquet": "s3://tennis-reddit-ljc-2026/parquet/mention_sentiment",
+  "share_label_changed_by_lexicon": 0.016963035927212402,
+  "label_shares": {
+    "positive": 0.5313,
+    "neutral": 0.238,
+    "negative": 0.2307
+  },
+  "seconds": {
+    "load_and_find_mentions": 195.5,
+    "score_and_write_mentions": 111.3,
+    "summary_tables": 8.4,
+    "winner_vs_loser": 4.0,
+    "hand_check_sample": 1.6,
+    "total": 320.8
+  }
+}

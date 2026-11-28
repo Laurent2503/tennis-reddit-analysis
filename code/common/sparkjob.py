@@ -52,9 +52,13 @@ def get_spark(app, local):
     b = SparkSession.builder.appName(app).config("spark.sql.session.timeZone", "UTC")
     if local:
         # Same settings as the EDA notebook on the 2-vCPU / 7.6 GB EC2 instance.
+        # The Java flags let Arrow (used by pandas UDFs) access memory on Java 17+.
+        java_opts = "-Dio.netty.tryReflectionSetAccessible=true --add-opens=java.base/java.nio=ALL-UNNAMED"
         b = (b.master("local[2]")
              .config("spark.driver.memory", "5g")
-             .config("spark.sql.shuffle.partitions", "16"))
+             .config("spark.sql.shuffle.partitions", "16")
+             .config("spark.driver.extraJavaOptions", java_opts)
+             .config("spark.executor.extraJavaOptions", java_opts))
     spark = b.getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     if local:

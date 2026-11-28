@@ -57,9 +57,19 @@ cat > "$TMP/steps.json" <<EOF
             "--data", "s3://$BUCKET/parquet", "--out", "$OUT/ml"]}
 ]
 EOF
-# Give each node's executor all of its cores and memory.
+# Give each node's executor all of its cores and memory, and run Python (driver and workers)
+# from the virtual environment the bootstrap action created.
 cat > "$TMP/config.json" <<EOF
-[{"Classification": "spark", "Properties": {"maximizeResourceAllocation": "true"}}]
+[
+  {"Classification": "spark", "Properties": {"maximizeResourceAllocation": "true"}},
+  {"Classification": "spark-defaults", "Properties": {
+     "spark.pyspark.python": "/opt/venv/bin/python",
+     "spark.pyspark.driver.python": "/opt/venv/bin/python"}},
+  {"Classification": "spark-env", "Properties": {}, "Configurations": [
+     {"Classification": "export", "Properties": {
+        "PYSPARK_PYTHON": "/opt/venv/bin/python",
+        "PYSPARK_DRIVER_PYTHON": "/opt/venv/bin/python"}}]}
+]
 EOF
 
 # 4. Start the cluster.

@@ -54,12 +54,6 @@ as a pandas table, VADER scores the batch in Python, and the scores come back as
 The mentions are spread over 48 partitions so all executor cores work at once. One row per
 mention is saved to S3 as parquet (`mention_sentiment/`, partitioned by year) for milestone 3.
 
-::: {.callout-warning}
-**Hand check (to be completed):** 100 random mentions were exported with their text
-(`data/nlp/sentiment_hand_check.csv`) and labelled by hand. Result: **__ of 100** labels agree
-with the model.
-:::
-
 ## Who do fans like?
 
 ![Mean sentiment per player across all mentions, 2012–2018.](images/nlp/sentiment_by_player.png){#fig-players}

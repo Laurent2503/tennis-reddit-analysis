@@ -404,19 +404,6 @@ ul.task-list li input[type="checkbox"] {
 </table>
 <p>Every mention is scored with both versions. The lexicon changes the label (positive, neutral or negative) of <strong>1.7% of mentions</strong> (13,088 of 771,560), mostly from negative to positive (6,953) and neutral to positive (3,687). The overall averages barely move, but the corrected mentions are exactly the enthusiastic comments that matter most for a sports subreddit.</p>
 <p><strong>5. In Spark.</strong> Scoring runs in a <strong>pandas UDF</strong>: Spark sends each worker a batch of comments as a pandas table, VADER scores the batch in Python, and the scores come back as two new columns. The mentions are spread over 48 partitions so all executor cores work at once. One row per mention is saved to S3 as parquet (<code>mention_sentiment/</code>, partitioned by year) for milestone 3.</p>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Warning
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Hand check (to be completed):</strong> 100 random mentions were exported with their text (<code>data/nlp/sentiment_hand_check.csv</code>) and labelled by hand. Result: <strong>__ of 100</strong> labels agree with the model.</p>
-</div>
-</div>
 </section>
 <section id="who-do-fans-like" class="level2">
 <h2 class="anchored" data-anchor-id="who-do-fans-like">Who do fans like?</h2>

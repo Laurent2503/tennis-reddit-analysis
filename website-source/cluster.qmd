@@ -7,6 +7,53 @@ Milestone 2, the sentiment scoring of 1.8 million comments and the attention mod
 **managed Spark cluster on Amazon EMR**. The same scripts run in both places; only the input
 and output paths (local disk or S3) and the Spark settings differ.
 
+## Is the data "big", and is the code ready for more?
+
+**Honestly, not big yet.** The r/tennis corpus is 194 MB zipped: 1.9 million posts and comments,
+about 300 MB of parquet on S3. It would fit in the 7.6 GB of RAM on the development instance.
+The project is still written in Spark end to end, so that more data (more years, more
+subreddits, or a full Reddit dump) can be dropped in without rewriting anything, and the same
+scripts already run unchanged on one machine and on a multi-node cluster.
+
+| Step | Engine | What passes through the driver (one machine) | Scales beyond RAM? |
+|---|---|---|---|
+| 01 download | ConvoKit download to disk | Nothing (streamed to disk) | Yes |
+| 02 convert posts and comments | Spark `read.json` on line-delimited JSON, parquet partitioned by year | Nothing | Yes |
+| 02 convert thread list | Python `json` + pandas | The whole thread list (96,033 threads) | **No** (see below) |
+| 03 match data | Shell copy of CSVs | Nothing | Yes (reference data, ~6,000 matches per year) |
+| 04 cleaning, mentions, linking | Spark DataFrames, native expressions (`rlike`, `translate`), equality join | Aggregates (at most a few thousand rows), samples, and the 683 linked match threads for the attention charts | Yes |
+| 05 sentiment | Spark + pandas UDF (Arrow batches per task) | Only aggregates (largest: 7,229 player-week rows) | Yes |
+| 06 attention model | Spark MLlib `Pipeline`, `CrossValidator` | Coefficients, importances, test-set predictions (804 rows) | Yes |
+
+**Design choices that keep it scalable**
+
+- **No full-table `toPandas()` or `collect()`.** Rows leave Spark only after a `groupBy`
+  aggregate, a `limit`, or a sample; tables that grow with the data (the comments, the 771,560
+  scored mentions, the linked threads) are written back to S3 as parquet.
+- **No Python row-by-row UDFs for text matching.** Player mentions use Spark's built-in `rlike`
+  and accent removal uses `translate`, which run inside the JVM on every executor. The one step
+  that needs Python (VADER) uses a pandas UDF, which sends whole batches through Arrow.
+- **No cross join.** Linking 13,261 candidate threads to 45,903 matches would be about 600
+  million pairs; instead, titles are split into words and joined to matches on the winner's
+  surname, an equality join Spark can shuffle and parallelise.
+- **Parallelism follows the cluster.** The sentiment job repartitions to three times the
+  available cores, so a larger cluster is used without code changes.
+- **Input and output are paths, not files on one disk.** `--data s3://...` and
+  `--out s3://...` work for any size; a bigger cluster is one setting
+  (`CORE_NODES=4 bash code/emr/run_emr.sh`).
+
+**Growth test.** The cluster ran the same sentiment job on the 1% sample and on the full data,
+100 times more comments. The step took 72 seconds on the sample and 346 seconds on the full
+data: **100 times the data took under 5 times as long**, because fixed start-up costs dominate
+small runs and the scoring work spreads over all executors.
+
+**The one exception.** ConvoKit stores the thread list (`conversations.json`) as a single JSON
+object rather than one record per line, so Spark cannot split it across workers and step 02
+reads it in Python. With 96,033 threads this is small (one row per thread, not per comment),
+and it would still fit in memory at 10 or 100 times the size. For truly large corpora the fix is
+to stream the file record by record (for example with `ijson`) into JSON lines, which Spark then
+reads in parallel like the comments.
+
 ## What runs where
 
 ```{mermaid}
@@ -139,14 +186,22 @@ rate, scoring the full data on the EC2 instance would take around 25–30 minute
 Auto-termination is what keeps the cost this low: the cluster exists only while it works, and
 a failed run shuts down within minutes.
 
-## Problems solved along the way
+## Wrestling with Spark
 
-| Problem | Cause | Fix |
+The problems met while building and running the Spark code, in the order they came up:
+
+| Problem | What happened | Solution |
 |---|---|---|
-| pandas UDF crashed on the EC2 instance (`DirectByteBuffer ... not available`) | Ubuntu's default Java 21 is not supported by the Arrow library in Spark 3.5 | Local runs use Java 17 ([`sparkjob.py`](https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/common/sparkjob.py)) |
-| Bootstrap failed (`numpy.dtype size changed`) | EMR's system Python has an old numpy; the installed pandas needed a newer one | Install packages into a separate virtual environment on every node and point Spark to it |
-| Python modules not found on workers | Shared code must be shipped to every executor | `--py-files common.zip` on EMR, `addPyFile` in local mode |
-| Spark History Server timed out in the Learner Lab console | Console limitation | Executor usage taken from the YARN container logs on S3 instead |
+| Loading the corpus | ConvoKit's own `Corpus` object loads everything into memory | Read `utterances.jsonl` directly with `spark.read.json`; flatten the nested `meta` field into columns; handle both the old (`user`) and new (`speaker`) author field |
+| Thread list not splittable | `conversations.json` is one JSON object, which Spark reads as a single row | Read it with Python (small); documented as the one non-Spark step above |
+| A small machine | 2 vCPUs and 7.6 GB RAM for development | `local[2]`, 5 GB driver memory, 16 shuffle partitions instead of the default 200, cache only reused DataFrames, develop on a 1% sample |
+| Linking would be a 600M-row cross join | Every thread compared with every match | Explode title words and use an equality join on the winner's surname, then check the loser and date window on the candidates |
+| Accents broke name matching | "Čilić" did not match "cilic", so the 2018 Australian Open final was missed | Strip accents with Spark's `translate` before matching |
+| Python code needed on every worker | Sentiment and player modules imported inside the UDF were missing on executors | Ship them with `--py-files` (EMR) and `addPyFile` (local mode) |
+| pandas UDF crashed (`DirectByteBuffer ... not available`) | Ubuntu's default Java 21 is not supported by Spark 3.5's Arrow library | Local runs use Java 17 ([`sparkjob.py`](https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/common/sparkjob.py)); EMR 7 already uses Java 17 |
+| EMR bootstrap failed twice (`numpy.dtype size changed`) | EMR's system Python ships an old numpy; installing pandas into it broke the import | Install the packages into a separate virtual environment on every node and point Spark's driver and executors to it |
+| Executor count logged as 0 | Executors are added by YARN after the job starts (dynamic allocation) | Verified the executors from the YARN container logs instead |
+| Spark History Server timed out | Learner Lab console limitation | Used step logs and YARN container logs on S3 |
 
 Each failed bootstrap terminated the cluster within about three minutes, so the fixes cost only
 cents. A one-percent sample run on the cluster checked the whole setup before the full run.

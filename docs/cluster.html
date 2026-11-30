@@ -313,7 +313,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#what-runs-where" id="toc-what-runs-where" class="nav-link active" data-scroll-target="#what-runs-where">What runs where</a></li>
+  <li><a href="#is-the-data-big-and-is-the-code-ready-for-more" id="toc-is-the-data-big-and-is-the-code-ready-for-more" class="nav-link active" data-scroll-target="#is-the-data-big-and-is-the-code-ready-for-more">Is the data “big”, and is the code ready for more?</a></li>
+  <li><a href="#what-runs-where" id="toc-what-runs-where" class="nav-link" data-scroll-target="#what-runs-where">What runs where</a></li>
   <li><a href="#cluster-configuration" id="toc-cluster-configuration" class="nav-link" data-scroll-target="#cluster-configuration">Cluster configuration</a></li>
   <li><a href="#how-a-run-works" id="toc-how-a-run-works" class="nav-link" data-scroll-target="#how-a-run-works">How a run works</a></li>
   <li><a href="#the-full-run" id="toc-the-full-run" class="nav-link" data-scroll-target="#the-full-run">The full run</a>
@@ -322,7 +323,7 @@ ul.task-list li input[type="checkbox"] {
   </ul></li>
   <li><a href="#cluster-vs-single-machine" id="toc-cluster-vs-single-machine" class="nav-link" data-scroll-target="#cluster-vs-single-machine">Cluster vs single machine</a></li>
   <li><a href="#cost" id="toc-cost" class="nav-link" data-scroll-target="#cost">Cost</a></li>
-  <li><a href="#problems-solved-along-the-way" id="toc-problems-solved-along-the-way" class="nav-link" data-scroll-target="#problems-solved-along-the-way">Problems solved along the way</a></li>
+  <li><a href="#wrestling-with-spark" id="toc-wrestling-with-spark" class="nav-link" data-scroll-target="#wrestling-with-spark">Wrestling with Spark</a></li>
   <li><a href="#screenshots" id="toc-screenshots" class="nav-link" data-scroll-target="#screenshots">Screenshots</a></li>
   </ul>
 </nav>
@@ -351,6 +352,80 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>Milestone 1 (data conversion, cleaning, EDA) ran on a single EC2 instance in Spark local mode. Milestone 2, the sentiment scoring of 1.8 million comments and the attention model, ran on a <strong>managed Spark cluster on Amazon EMR</strong>. The same scripts run in both places; only the input and output paths (local disk or S3) and the Spark settings differ.</p>
+<section id="is-the-data-big-and-is-the-code-ready-for-more" class="level2">
+<h2 class="anchored" data-anchor-id="is-the-data-big-and-is-the-code-ready-for-more">Is the data “big”, and is the code ready for more?</h2>
+<p><strong>Honestly, not big yet.</strong> The r/tennis corpus is 194 MB zipped: 1.9 million posts and comments, about 300 MB of parquet on S3. It would fit in the 7.6 GB of RAM on the development instance. The project is still written in Spark end to end, so that more data (more years, more subreddits, or a full Reddit dump) can be dropped in without rewriting anything, and the same scripts already run unchanged on one machine and on a multi-node cluster.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Engine</th>
+<th>What passes through the driver (one machine)</th>
+<th>Scales beyond RAM?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01 download</td>
+<td>ConvoKit download to disk</td>
+<td>Nothing (streamed to disk)</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>02 convert posts and comments</td>
+<td>Spark <code>read.json</code> on line-delimited JSON, parquet partitioned by year</td>
+<td>Nothing</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>02 convert thread list</td>
+<td>Python <code>json</code> + pandas</td>
+<td>The whole thread list (96,033 threads)</td>
+<td><strong>No</strong> (see below)</td>
+</tr>
+<tr class="even">
+<td>03 match data</td>
+<td>Shell copy of CSVs</td>
+<td>Nothing</td>
+<td>Yes (reference data, ~6,000 matches per year)</td>
+</tr>
+<tr class="odd">
+<td>04 cleaning, mentions, linking</td>
+<td>Spark DataFrames, native expressions (<code>rlike</code>, <code>translate</code>), equality join</td>
+<td>Aggregates (at most a few thousand rows), samples, and the 683 linked match threads for the attention charts</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>05 sentiment</td>
+<td>Spark + pandas UDF (Arrow batches per task)</td>
+<td>Only aggregates (largest: 7,229 player-week rows)</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>06 attention model</td>
+<td>Spark MLlib <code>Pipeline</code>, <code>CrossValidator</code></td>
+<td>Coefficients, importances, test-set predictions (804 rows)</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design choices that keep it scalable</strong></p>
+<ul>
+<li><strong>No full-table <code>toPandas()</code> or <code>collect()</code>.</strong> Rows leave Spark only after a <code>groupBy</code> aggregate, a <code>limit</code>, or a sample; tables that grow with the data (the comments, the 771,560 scored mentions, the linked threads) are written back to S3 as parquet.</li>
+<li><strong>No Python row-by-row UDFs for text matching.</strong> Player mentions use Spark’s built-in <code>rlike</code> and accent removal uses <code>translate</code>, which run inside the JVM on every executor. The one step that needs Python (VADER) uses a pandas UDF, which sends whole batches through Arrow.</li>
+<li><strong>No cross join.</strong> Linking 13,261 candidate threads to 45,903 matches would be about 600 million pairs; instead, titles are split into words and joined to matches on the winner’s surname, an equality join Spark can shuffle and parallelise.</li>
+<li><strong>Parallelism follows the cluster.</strong> The sentiment job repartitions to three times the available cores, so a larger cluster is used without code changes.</li>
+<li><strong>Input and output are paths, not files on one disk.</strong> <code>--data s3://...</code> and <code>--out s3://...</code> work for any size; a bigger cluster is one setting (<code>CORE_NODES=4 bash code/emr/run_emr.sh</code>).</li>
+</ul>
+<p><strong>Growth test.</strong> The cluster ran the same sentiment job on the 1% sample and on the full data, 100 times more comments. The step took 72 seconds on the sample and 346 seconds on the full data: <strong>100 times the data took under 5 times as long</strong>, because fixed start-up costs dominate small runs and the scoring work spreads over all executors.</p>
+<p><strong>The one exception.</strong> ConvoKit stores the thread list (<code>conversations.json</code>) as a single JSON object rather than one record per line, so Spark cannot split it across workers and step 02 reads it in Python. With 96,033 threads this is small (one row per thread, not per comment), and it would still fit in memory at 10 or 100 times the size. For truly large corpora the fix is to stream the file record by record (for example with <code>ijson</code>) into JSON lines, which Spark then reads in parallel like the comments.</p>
+</section>
 <section id="what-runs-where" class="level2">
 <h2 class="anchored" data-anchor-id="what-runs-where">What runs where</h2>
 <div class="cell" data-layout-align="default">
@@ -628,36 +703,67 @@ Figure&nbsp;2: Time per stage of the attention model on the EC2 instance and on 
 </table>
 <p>Auto-termination is what keeps the cost this low: the cluster exists only while it works, and a failed run shuts down within minutes.</p>
 </section>
-<section id="problems-solved-along-the-way" class="level2">
-<h2 class="anchored" data-anchor-id="problems-solved-along-the-way">Problems solved along the way</h2>
+<section id="wrestling-with-spark" class="level2">
+<h2 class="anchored" data-anchor-id="wrestling-with-spark">Wrestling with Spark</h2>
+<p>The problems met while building and running the Spark code, in the order they came up:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>Problem</th>
-<th>Cause</th>
-<th>Fix</th>
+<th>What happened</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>pandas UDF crashed on the EC2 instance (<code>DirectByteBuffer ... not available</code>)</td>
-<td>Ubuntu’s default Java 21 is not supported by the Arrow library in Spark 3.5</td>
-<td>Local runs use Java 17 (<a href="https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/common/sparkjob.py"><code>sparkjob.py</code></a>)</td>
+<td>Loading the corpus</td>
+<td>ConvoKit’s own <code>Corpus</code> object loads everything into memory</td>
+<td>Read <code>utterances.jsonl</code> directly with <code>spark.read.json</code>; flatten the nested <code>meta</code> field into columns; handle both the old (<code>user</code>) and new (<code>speaker</code>) author field</td>
 </tr>
 <tr class="even">
-<td>Bootstrap failed (<code>numpy.dtype size changed</code>)</td>
-<td>EMR’s system Python has an old numpy; the installed pandas needed a newer one</td>
-<td>Install packages into a separate virtual environment on every node and point Spark to it</td>
+<td>Thread list not splittable</td>
+<td><code>conversations.json</code> is one JSON object, which Spark reads as a single row</td>
+<td>Read it with Python (small); documented as the one non-Spark step above</td>
 </tr>
 <tr class="odd">
-<td>Python modules not found on workers</td>
-<td>Shared code must be shipped to every executor</td>
-<td><code>--py-files common.zip</code> on EMR, <code>addPyFile</code> in local mode</td>
+<td>A small machine</td>
+<td>2 vCPUs and 7.6 GB RAM for development</td>
+<td><code>local[2]</code>, 5 GB driver memory, 16 shuffle partitions instead of the default 200, cache only reused DataFrames, develop on a 1% sample</td>
 </tr>
 <tr class="even">
-<td>Spark History Server timed out in the Learner Lab console</td>
-<td>Console limitation</td>
-<td>Executor usage taken from the YARN container logs on S3 instead</td>
+<td>Linking would be a 600M-row cross join</td>
+<td>Every thread compared with every match</td>
+<td>Explode title words and use an equality join on the winner’s surname, then check the loser and date window on the candidates</td>
+</tr>
+<tr class="odd">
+<td>Accents broke name matching</td>
+<td>“Čilić” did not match “cilic”, so the 2018 Australian Open final was missed</td>
+<td>Strip accents with Spark’s <code>translate</code> before matching</td>
+</tr>
+<tr class="even">
+<td>Python code needed on every worker</td>
+<td>Sentiment and player modules imported inside the UDF were missing on executors</td>
+<td>Ship them with <code>--py-files</code> (EMR) and <code>addPyFile</code> (local mode)</td>
+</tr>
+<tr class="odd">
+<td>pandas UDF crashed (<code>DirectByteBuffer ... not available</code>)</td>
+<td>Ubuntu’s default Java 21 is not supported by Spark 3.5’s Arrow library</td>
+<td>Local runs use Java 17 (<a href="https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/common/sparkjob.py"><code>sparkjob.py</code></a>); EMR 7 already uses Java 17</td>
+</tr>
+<tr class="even">
+<td>EMR bootstrap failed twice (<code>numpy.dtype size changed</code>)</td>
+<td>EMR’s system Python ships an old numpy; installing pandas into it broke the import</td>
+<td>Install the packages into a separate virtual environment on every node and point Spark’s driver and executors to it</td>
+</tr>
+<tr class="odd">
+<td>Executor count logged as 0</td>
+<td>Executors are added by YARN after the job starts (dynamic allocation)</td>
+<td>Verified the executors from the YARN container logs instead</td>
+</tr>
+<tr class="even">
+<td>Spark History Server timed out</td>
+<td>Learner Lab console limitation</td>
+<td>Used step logs and YARN container logs on S3</td>
 </tr>
 </tbody>
 </table>

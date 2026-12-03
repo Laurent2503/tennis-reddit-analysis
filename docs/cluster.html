@@ -423,7 +423,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Parallelism follows the cluster.</strong> The sentiment job repartitions to three times the available cores, so a larger cluster is used without code changes.</li>
 <li><strong>Input and output are paths, not files on one disk.</strong> <code>--data s3://...</code> and <code>--out s3://...</code> work for any size; a bigger cluster is one setting (<code>CORE_NODES=4 bash code/emr/run_emr.sh</code>).</li>
 </ul>
-<p><strong>Growth test.</strong> The cluster ran the same sentiment job on the 1% sample and on the full data, 100 times more comments. The step took 72 seconds on the sample and 346 seconds on the full data: <strong>100 times the data took under 5 times as long</strong>, because fixed start-up costs dominate small runs and the scoring work spreads over all executors.</p>
+<p><strong>Growth test.</strong> The cluster ran the same sentiment job on the 1% sample and on the full data, 100 times more comments. The step took 72 seconds on the sample and 346 seconds on the full data: <strong>100 times the data took under 5 times as long</strong>, because fixed start-up costs dominate small runs and the scoring work spreads over all executors. This shows that the job handles the larger input, not how it would scale from here: at larger sizes, time should grow roughly in line with the data.</p>
 <p><strong>The one exception.</strong> ConvoKit stores the thread list (<code>conversations.json</code>) as a single JSON object rather than one record per line, so Spark cannot split it across workers and step 02 reads it in Python. With 96,033 threads this is small (one row per thread, not per comment), and it would still fit in memory at 10 or 100 times the size. For truly large corpora the fix is to stream the file record by record (for example with <code>ijson</code>) into JSON lines, which Spark then reads in parallel like the comments.</p>
 </section>
 <section id="what-runs-where" class="level2">
@@ -677,7 +677,7 @@ Figure&nbsp;2: Time per stage of the attention model on the EC2 instance and on 
 </tbody>
 </table>
 <p>The cross-validation, which fits 12 models and dominates the runtime, runs twice as fast. The model data is small (4,271 rows), so much of each step is Spark scheduling overhead rather than computation, and four times the cores gives about twice the speed.</p>
-<p>The sentiment job shows a bigger difference because it is real computation on large data. On the EC2 instance, the 1% sample (8,058 mentions) took 17.2 s to score, about <strong>470 mentions per second</strong>. On EMR, the full data (771,560 mentions) took 111.3 s, about <strong>6,900 mentions per second</strong>, roughly 15 times the throughput. (The sample run includes start-up overhead that a full run would spread out, so the true single-machine rate is somewhat higher; at the sample rate, scoring the full data on the EC2 instance would take around 25–30 minutes.)</p>
+<p>The sentiment job was only run on the full data on EMR, where scoring and writing 771,560 mentions took 111.3 s (about 6,900 mentions per second). On the EC2 instance it was only run on the 1% sample (8,058 mentions in 17.2 s). Start-up time dominates a run that small, so the two rates are not comparable and no speed-up is claimed for this job.</p>
 </section>
 <section id="cost" class="level2">
 <h2 class="anchored" data-anchor-id="cost">Cost</h2>

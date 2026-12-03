@@ -45,7 +45,9 @@ scripts already run unchanged on one machine and on a multi-node cluster.
 **Growth test.** The cluster ran the same sentiment job on the 1% sample and on the full data,
 100 times more comments. The step took 72 seconds on the sample and 346 seconds on the full
 data: **100 times the data took under 5 times as long**, because fixed start-up costs dominate
-small runs and the scoring work spreads over all executors.
+small runs and the scoring work spreads over all executors. This shows that the job handles the
+larger input, not how it would scale from here: at larger sizes, time should grow roughly in line
+with the data.
 
 **The one exception.** ConvoKit stores the thread list (`conversations.json`) as a single JSON
 object rather than one record per line, so Spark cannot split it across workers and step 02
@@ -168,12 +170,10 @@ The cross-validation, which fits 12 models and dominates the runtime, runs twice
 model data is small (4,271 rows), so much of each step is Spark scheduling overhead rather than
 computation, and four times the cores gives about twice the speed.
 
-The sentiment job shows a bigger difference because it is real computation on large data. On the
-EC2 instance, the 1% sample (8,058 mentions) took 17.2 s to score, about **470 mentions per
-second**. On EMR, the full data (771,560 mentions) took 111.3 s, about **6,900 mentions per
-second**, roughly 15 times the throughput. (The sample run includes start-up overhead that a
-full run would spread out, so the true single-machine rate is somewhat higher; at the sample
-rate, scoring the full data on the EC2 instance would take around 25–30 minutes.)
+The sentiment job was only run on the full data on EMR, where scoring and writing 771,560 mentions
+took 111.3 s (about 6,900 mentions per second). On the EC2 instance it was only run on the 1% sample
+(8,058 mentions in 17.2 s). Start-up time dominates a run that small, so the two rates are not
+comparable and no speed-up is claimed for this job.
 
 ## Cost
 

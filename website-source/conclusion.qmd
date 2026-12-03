@@ -17,5 +17,7 @@ TODO
 ## Limitations
 
 - Match thread titles are inconsistent, so not every thread links to a match.
-- Sports slang can confuse general-purpose sentiment tools.
+- Sentiment labels were right for about 60% of 100 hand-checked mentions: about 90% when a comment
+  names one player, but much less when it compares several, because VADER scores the text and not who
+  it is about.
 - r/tennis likely covers men's tennis more than women's tennis.

@@ -54,13 +54,40 @@ as a pandas table, VADER scores the batch in Python, and the scores come back as
 The mentions are spread over 48 partitions so all executor cores work at once. One row per
 mention is saved to S3 as parquet (`mention_sentiment/`, partitioned by year) for milestone 3.
 
+## How accurate are the scores?
+
+I read 100 random mentions and judged whether the label (positive, neutral, negative) was right
+**for the named player**.
+
+| Comments | Share labelled correctly |
+|---|---|
+| All 100 | about 60% |
+| Comments that name one player (48 of 100) | about 90% |
+
+**Comparisons between players cause most of the errors.** Together, the two figures imply that only
+about a third of the labels are right when a comment names several players. VADER scores the text,
+not who it is about. Scoring only the sentences that name a player helps when each player has their
+own sentence, but in 37 of the 100 comments the player shares a sentence with another one. In
+*"Nadal was brilliant, Federer looked slow"*, both players get the same score.
+
+For the results below, this means:
+
+- A single label for a comment that names several players is not reliable.
+- Small differences between players should not be interpreted.
+- The results on this page use **all** mentions. Repeating them with only single-player comments
+  ([`07_single_player_check.py`](https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/nlp/07_single_player_check.py))
+  is the next step.
+
+The check is small (100 comments, one reader), so the percentages are approximate. A model that scores
+sentiment toward a specific target (aspect-based sentiment) would address the cause directly.
+
 ## Who do fans like?
 
 ![Mean sentiment per player across all mentions, 2012–2018.](images/nlp/sentiment_by_player.png){#fig-players}
 
-- **The Big 3 are among the most positively discussed players**: Federer (mean 0.229),
-  Nadal (0.208) and Djokovic (0.202). Federer is the most positive of the three, which fits his
-  reputation as the fan favourite.
+- **The Big 3 score close together**: Federer (mean 0.229), Nadal (0.208) and Djokovic (0.202).
+  They are often compared in the same comment, where the scores are least reliable, so this does not
+  show which of them fans like most.
 - **Serena Williams (0.138) and Sharapova (0.121) are the least positive.** Serena also has the
   highest share of negative mentions of any player (30%). Both were at the centre of
   controversies in this period (Sharapova's 2016 doping ban; the 2018 US Open final), which the
@@ -103,16 +130,18 @@ mentioned player went on to **win** or **lose** that match.
 
 | Thread type | Winner | Loser | Other players | Mentions |
 |---|---|---|---|---|
-| Match thread (written during the match) | 0.176 | 0.112 | 0.169 | 291,253 |
+| Match thread (mostly written during the match) | 0.176 | 0.112 | 0.169 | 291,253 |
 | Post-match thread | 0.301 | 0.191 | 0.199 | 52,545 |
 | Result post | 0.298 | 0.248 | 0.212 | 27,756 |
 
-- **Sentiment follows the result.** In every thread type the eventual winner is discussed more
+- **Winners score higher.** In every thread type the eventual winner is discussed more
   positively than the loser.
-- **The gap appears during the match.** Match threads are written live, before the result is
-  known, and the eventual loser already gets clearly lower sentiment (0.11 vs 0.18). Fans react
-  to how the match is going.
+- **The gap also shows up in match threads** (0.18 vs 0.11). These are mostly written live, but they
+  also contain comments posted after the match ended, so this does not show that the gap exists
+  before the result is known.
 - **After the match, the winner gets the praise.** Post-match threads have the largest gap
   (0.30 vs 0.19).
 
-This is direct evidence for question 2: fan sentiment responds to on-court results.
+This is consistent with fan sentiment following on-court results (question 2). It is not proof: these
+threads are full of comments that compare the two players, which is where the scores are least
+reliable.

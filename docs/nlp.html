@@ -311,6 +311,7 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#method" id="toc-method" class="nav-link active" data-scroll-target="#method">Method</a></li>
+  <li><a href="#how-accurate-are-the-scores" id="toc-how-accurate-are-the-scores" class="nav-link" data-scroll-target="#how-accurate-are-the-scores">How accurate are the scores?</a></li>
   <li><a href="#who-do-fans-like" id="toc-who-do-fans-like" class="nav-link" data-scroll-target="#who-do-fans-like">Who do fans like?</a>
   <ul class="collapse">
   <li><a href="#the-subreddit-gets-less-positive-over-time" id="toc-the-subreddit-gets-less-positive-over-time" class="nav-link" data-scroll-target="#the-subreddit-gets-less-positive-over-time">The subreddit gets less positive over time</a></li>
@@ -405,6 +406,36 @@ ul.task-list li input[type="checkbox"] {
 <p>Every mention is scored with both versions. The lexicon changes the label (positive, neutral or negative) of <strong>1.7% of mentions</strong> (13,088 of 771,560), mostly from negative to positive (6,953) and neutral to positive (3,687). The overall averages barely move, but the corrected mentions are exactly the enthusiastic comments that matter most for a sports subreddit.</p>
 <p><strong>5. In Spark.</strong> Scoring runs in a <strong>pandas UDF</strong>: Spark sends each worker a batch of comments as a pandas table, VADER scores the batch in Python, and the scores come back as two new columns. The mentions are spread over 48 partitions so all executor cores work at once. One row per mention is saved to S3 as parquet (<code>mention_sentiment/</code>, partitioned by year) for milestone 3.</p>
 </section>
+<section id="how-accurate-are-the-scores" class="level2">
+<h2 class="anchored" data-anchor-id="how-accurate-are-the-scores">How accurate are the scores?</h2>
+<p>I read 100 random mentions and judged whether the label (positive, neutral, negative) was right <strong>for the named player</strong>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Comments</th>
+<th>Share labelled correctly</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>All 100</td>
+<td>about 60%</td>
+</tr>
+<tr class="even">
+<td>Comments that name one player (48 of 100)</td>
+<td>about 90%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Comparisons between players cause most of the errors.</strong> Together, the two figures imply that only about a third of the labels are right when a comment names several players. VADER scores the text, not who it is about. Scoring only the sentences that name a player helps when each player has their own sentence, but in 37 of the 100 comments the player shares a sentence with another one. In <em>“Nadal was brilliant, Federer looked slow”</em>, both players get the same score.</p>
+<p>For the results below, this means:</p>
+<ul>
+<li>A single label for a comment that names several players is not reliable.</li>
+<li>Small differences between players should not be interpreted.</li>
+<li>The results on this page use <strong>all</strong> mentions. Repeating them with only single-player comments (<a href="https://github.com/Laurent2503/tennis-reddit-analysis/blob/main/code/nlp/07_single_player_check.py"><code>07_single_player_check.py</code></a>) is the next step.</li>
+</ul>
+<p>The check is small (100 comments, one reader), so the percentages are approximate. A model that scores sentiment toward a specific target (aspect-based sentiment) would address the cause directly.</p>
+</section>
 <section id="who-do-fans-like" class="level2">
 <h2 class="anchored" data-anchor-id="who-do-fans-like">Who do fans like?</h2>
 <div id="fig-players" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -418,7 +449,7 @@ Figure&nbsp;1: Mean sentiment per player across all mentions, 2012–2018.
 </figure>
 </div>
 <ul>
-<li><strong>The Big 3 are among the most positively discussed players</strong>: Federer (mean 0.229), Nadal (0.208) and Djokovic (0.202). Federer is the most positive of the three, which fits his reputation as the fan favourite.</li>
+<li><strong>The Big 3 score close together</strong>: Federer (mean 0.229), Nadal (0.208) and Djokovic (0.202). They are often compared in the same comment, where the scores are least reliable, so this does not show which of them fans like most.</li>
 <li><strong>Serena Williams (0.138) and Sharapova (0.121) are the least positive.</strong> Serena also has the highest share of negative mentions of any player (30%). Both were at the centre of controversies in this period (Sharapova’s 2016 doping ban; the 2018 US Open final), which the optional case study in milestone 3 will look at more closely.</li>
 <li>Sentiment is positive on average for every player, as is typical for VADER on fan forums. Differences between players are therefore more meaningful than the absolute level.</li>
 </ul>
@@ -535,7 +566,7 @@ Figure&nbsp;3: Mean sentiment toward the eventual winner, the loser and other pl
 </thead>
 <tbody>
 <tr class="odd">
-<td>Match thread (written during the match)</td>
+<td>Match thread (mostly written during the match)</td>
 <td>0.176</td>
 <td>0.112</td>
 <td>0.169</td>
@@ -558,11 +589,11 @@ Figure&nbsp;3: Mean sentiment toward the eventual winner, the loser and other pl
 </tbody>
 </table>
 <ul>
-<li><strong>Sentiment follows the result.</strong> In every thread type the eventual winner is discussed more positively than the loser.</li>
-<li><strong>The gap appears during the match.</strong> Match threads are written live, before the result is known, and the eventual loser already gets clearly lower sentiment (0.11 vs 0.18). Fans react to how the match is going.</li>
+<li><strong>Winners score higher.</strong> In every thread type the eventual winner is discussed more positively than the loser.</li>
+<li><strong>The gap also shows up in match threads</strong> (0.18 vs 0.11). These are mostly written live, but they also contain comments posted after the match ended, so this does not show that the gap exists before the result is known.</li>
 <li><strong>After the match, the winner gets the praise.</strong> Post-match threads have the largest gap (0.30 vs 0.19).</li>
 </ul>
-<p>This is direct evidence for question 2: fan sentiment responds to on-court results.</p>
+<p>This is consistent with fan sentiment following on-court results (question 2). It is not proof: these threads are full of comments that compare the two players, which is where the scores are least reliable.</p>
 
 
 </section>

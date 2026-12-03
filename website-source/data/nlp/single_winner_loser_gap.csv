@@ -1,0 +1,4 @@
+thread_type,threads,mean_gap,std_error,share_winner_higher,ci_low,ci_high
+match,271,0.08,0.0117,0.7011,0.0571,0.103
+post-match,91,0.149,0.0225,0.7912,0.1049,0.1931
+result,351,0.0559,0.0248,0.5385,0.0073,0.1045

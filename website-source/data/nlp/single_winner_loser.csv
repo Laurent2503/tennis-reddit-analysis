@@ -1,0 +1,10 @@
+thread_type,role,mentions,mean_compound,share_positive,share_negative
+match,loser,33012,0.087,0.4424,0.3059
+match,other player,11655,0.1668,0.5076,0.2363
+match,winner,45414,0.1637,0.501,0.2407
+post-match,loser,3432,0.1681,0.5487,0.3258
+post-match,other player,2466,0.2047,0.5479,0.2437
+post-match,winner,4609,0.3179,0.6496,0.1964
+result,loser,3514,0.238,0.5913,0.2607
+result,other player,2801,0.2457,0.5805,0.2288
+result,winner,5498,0.2983,0.6351,0.2104

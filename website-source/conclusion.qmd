@@ -4,15 +4,28 @@ title: "Conclusion"
 
 ## Findings
 
-::: {.callout-note}
-TODO
-:::
+1. **The size of the moment drives attention most, then the players, then surprise.** A Grand Slam match
+   gets about 4.8 times the comments of a regular tour match, each Big 3 player about 3.4 times, and an
+   upset 54% more, with the other match features held fixed. Match facts alone explain 61% of the
+   variation in comment volume ([ML](ml.qmd)).
+2. **Sentiment follows results match by match.** Winners are discussed more positively than losers in 79%
+   of post-match threads and 70% of match threads ([NLP](nlp.qmd)).
+3. **Over years, titles change little.** Federer scores above Nadal and Djokovic in every year, and
+   Djokovic was only level with the average in 2015, when he won three majors.
+4. **One controversy outweighed results.** In the month of the 2018 US Open final, sentiment toward Serena
+   Williams turned negative, the one drop that explains her low overall score.
+5. **Women's tennis gets less attention**: 13% of player mentions, and about 39% fewer comments than
+   comparable men's matches.
 
 ## Takeaways for tournaments and broadcasters
 
-::: {.callout-note}
-TODO
-:::
+- **Plan coverage around late rounds and star players.** They bring the most discussion, and their effects
+  add up.
+- **Have content ready for upsets.** They draw more discussion than expected for the event and players.
+- **Discussion volume is not approval.** The Serena Williams–Osaka final was among the most discussed events
+  and the most negative for one player, so track sentiment next to volume.
+
+These are associations in one online community, not proof of what causes attention.
 
 ## Limitations
 

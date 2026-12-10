@@ -153,3 +153,89 @@ ax.set_title("Attention model, same data and code: time per stage")
 ax.grid(axis="x", visible=False)
 ax.legend(loc="upper left")
 save(fig, "cluster", "model_stage_times")
+
+# ---- Single-player comments only (07_single_player_check.py) ---------------------------------
+single = pd.read_csv(DATA / "nlp" / "single_monthly.csv", parse_dates=["month"])
+single["weighted"] = single.mean_compound * single.mentions
+
+
+def rolling(player, window=6):
+    """Mention-weighted rolling mean of monthly sentiment."""
+    d = single[single.player == player].set_index("month").sort_index().asfreq("MS")
+    return (d.weighted.rolling(window, min_periods=window).sum()
+            / d.mentions.rolling(window, min_periods=window).sum())
+
+
+# Grand Slam titles, dated by the month of the final.
+TITLES = {"Federer": ["2017-01", "2017-07", "2018-01"],
+          "Nadal": ["2013-06", "2013-09", "2014-06", "2017-06", "2017-09", "2018-06"],
+          "Djokovic": ["2013-01", "2014-07", "2015-02", "2015-07", "2015-09", "2016-01", "2016-06",
+                       "2018-07", "2018-09"]}
+base = rolling("All players")
+fig, axes = plt.subplots(3, 1, figsize=(9, 6.6), sharex=True, sharey=True)
+for ax, (p, c) in zip(axes, [("Federer", BLUE), ("Nadal", ORANGE), ("Djokovic", AQUA)]):
+    d = (rolling(p) - base).loc["2013-01-01":]
+    ax.axhline(0, color=GRAY, lw=1)
+    ax.plot(d.index, d.values, color=c, lw=2)
+    t = pd.to_datetime([x + "-01" for x in TITLES[p]])
+    ax.plot(t, d.reindex(t).values, "o", color=c, ms=8, mec="white", mew=1.5)
+    ax.set_title(p, fontsize=11)
+axes[1].set_ylabel("sentiment minus the all-player average")
+axes[-1].xaxis.set_major_locator(mdates.YearLocator())
+axes[-1].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+axes[-1].set_xlabel("6-month rolling average of single-player comments; dots mark Grand Slam titles")
+save(fig, "nlp", "big3_vs_average")
+
+gap = pd.read_csv(DATA / "nlp" / "single_winner_loser_gap.csv").set_index("thread_type")
+fig, ax = plt.subplots(figsize=(8, 2.8))
+rows = [("post-match", "Post-match threads"), ("match", "Match threads"), ("result", "Result posts")]
+for y, (k, _) in enumerate(rows):
+    g = gap.loc[k]
+    ax.plot([g.ci_low, g.ci_high], [y, y], color=BLUE, lw=2)
+    ax.plot(g.mean_gap, y, "o", color=BLUE, ms=9)
+    ax.text(g.ci_high + 0.006, y, f"{g.mean_gap:.2f}  (winner higher in {g.share_winner_higher:.0%} of {int(g.threads)} threads)",
+            va="center", fontsize=9, color=INK2)
+ax.axvline(0, color=GRAY, lw=1)
+ax.set_yticks(range(3), [r[1] for r in rows])
+ax.set_ylim(2.5, -0.5)
+ax.set_xlim(-0.01, 0.33)
+ax.grid(axis="y", visible=False)
+ax.set_xlabel("winner's mean sentiment minus loser's, same thread (95% interval)")
+ax.set_title("Winners are discussed more positively than losers")
+save(fig, "nlp", "winner_loser_gap")
+
+s = single[(single.player == "Serena Williams") & (single.month >= "2017-01-01")]
+fig, ax = plt.subplots(figsize=(8, 3.6))
+ax.axhline(0, color=GRAY, lw=1)
+ax.plot(s.month, s.mean_compound, color=ORANGE, lw=2)
+low = s[s.month == "2018-09-01"].iloc[0]
+ax.plot(low.month, low.mean_compound, "o", color=ORANGE, ms=9)
+ax.annotate(f"September 2018: {low.mean_compound:.2f}".replace("-", "\u2212")
+            + f"\n{int(low.mentions):,} mentions, {low.share_negative:.1%} negative",
+            (low.month, low.mean_compound), xytext=(-12, 0), textcoords="offset points", ha="right",
+            va="center", fontsize=9, color=INK2)
+ax.set_title("Serena Williams: monthly sentiment around the 2018 US Open final")
+ax.set_ylabel("mean compound score")
+ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
+save(fig, "nlp", "serena_2018")
+
+players1 = pd.read_csv(DATA / "nlp" / "single_by_player.csv").sort_values("mean_compound")
+fig, ax = plt.subplots(figsize=(8, 7))
+ax.barh(players1.player, players1.mean_compound, color=players1.tour.map({"ATP": BLUE, "WTA": ORANGE}), height=0.7)
+ax.set_title("Mean sentiment per player, comments naming one player")
+ax.set_xlabel("mean compound score (\u22121 to +1)")
+ax.grid(axis="y", visible=False)
+ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=BLUE), plt.Rectangle((0, 0), 1, 1, color=ORANGE)],
+          labels=["ATP (men)", "WTA (women)"], loc="lower right")
+save(fig, "nlp", "single_by_player")
+
+y = single[single.player.isin(["Federer", "Nadal", "Djokovic", "All players"])].copy()
+y = y.groupby(["player", y.month.dt.year])[["weighted", "mentions"]].sum()
+y = (y.weighted / y.mentions).unstack(0)
+fig, ax = plt.subplots(figsize=(8, 4))
+for p, c, ls in [("Federer", BLUE, "-"), ("Nadal", ORANGE, "-"), ("Djokovic", AQUA, "-"), ("All players", GRAY, "--")]:
+    ax.plot(y.index, y[p], color=c, lw=2, ls=ls, marker="o", ms=5, label=p)
+ax.set_title("Sentiment per year, comments naming one player")
+ax.set_ylabel("mean compound score")
+ax.legend(loc="upper right")
+save(fig, "nlp", "big3_yearly")

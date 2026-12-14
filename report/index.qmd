@@ -26,7 +26,7 @@ bibliography: references.bib
 
 # Introduction
 
-Tennis produces a steady stream of matches, but only some of them get people talking. Tournaments
+Tennis is played year round and the professional tours produce a steady stream of matches, but only some of them get people talking. Tournaments
 and broadcasters decide which matches to schedule in prime time and which to promote, and online
 discussion is one of the few direct, large-scale records of what fans care about. This project uses
 r/tennis, the largest tennis community on Reddit, and compares its discussion with what actually

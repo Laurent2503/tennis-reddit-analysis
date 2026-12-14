@@ -2,8 +2,8 @@
 title: "Spark Cluster Usage"
 ---
 
-Milestone 1 (data conversion, cleaning, EDA) ran on a single EC2 instance in Spark local mode.
-Milestone 2, the sentiment scoring of 1.8 million comments and the attention model, ran on a
+Data conversion, cleaning and the EDA ran on a single EC2 instance in Spark local mode.
+The sentiment scoring of 1.8 million comments and the attention model ran on a
 **managed Spark cluster on Amazon EMR**. The same scripts run in both places; only the input
 and output paths (local disk or S3) and the Spark settings differ.
 
@@ -181,7 +181,7 @@ comparable and no speed-up is claimed for this job.
 |---|---|
 | Price | About $0.72 per hour for the cluster (3 × `m5.xlarge` at $0.192 + EMR fee $0.048 per node-hour, us-east-1 list prices) |
 | Full run | 15 minutes, about $0.18 |
-| All cluster runs for this milestone | About 35 minutes in total (two failed bootstraps, one sample test, one full run), about $0.40 |
+| All cluster runs | About 35 minutes in total (two failed bootstraps, one sample test, one full run), about $0.40 |
 
 Auto-termination is what keeps the cost this low: the cluster exists only while it works, and
 a failed run shuts down within minutes.

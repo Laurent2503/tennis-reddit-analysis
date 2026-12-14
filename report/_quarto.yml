@@ -1,0 +1,27 @@
+project:
+  type: manuscript
+  output-dir: ../docs/report
+
+manuscript:
+  article: index.qmd
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    fig-cap-location: bottom
+  pdf:
+    documentclass: article
+    papersize: letter
+    geometry: margin=1in
+    fontsize: 11pt
+    number-sections: true
+    toc: false
+    colorlinks: true
+    fig-pos: "H"
+    tbl-cap-location: top
+  docx:
+    number-sections: true
+    toc: false

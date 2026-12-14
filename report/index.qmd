@@ -1,0 +1,438 @@
+---
+title: "What Makes Tennis Fans Talk?"
+subtitle: "Fan attention and sentiment on r/tennis, joined with official match results, 2012–2018"
+author:
+  - name: Laurent Julia Calac
+    affiliations:
+      - name: Georgetown University
+        department: DSAN 6000, Big Data and Cloud Computing
+date: 2026-12-14
+abstract: |
+  This report studies what drives discussion on r/tennis, Reddit's main tennis community. About
+  1.9 million posts and comments from 2012–2018 (ConvoKit) are joined with every ATP and WTA
+  tour-level match (Jeff Sackmann's data), linking 8,766 threads to 4,271 matches. All processing
+  runs in Apache Spark: development in local mode on an EC2 instance, and the sentiment scoring and
+  machine learning on an Amazon EMR cluster. A Spark MLlib model shows that the size of the moment
+  drives attention most, then the players, then surprise: a Grand Slam match draws about 4.8 times
+  the comments of a regular tour match, each Big 3 player about 3.4 times, and an upset 54% more.
+  Gradient-boosted trees explain 61% of the variation in comment volume from match facts alone.
+  VADER sentiment, extended with a tennis lexicon and restricted to comments that name one player
+  (about 90% correct in a hand check), shows that winners are discussed more positively than
+  losers in 79% of post-match threads. Over years, titles change sentiment little, while one
+  controversy, the 2018 US Open women's final, explains most of Serena Williams' low average.
+keywords: [Spark, Reddit, tennis, sentiment analysis, MLlib, AWS EMR]
+bibliography: references.bib
+---
+
+# Introduction
+
+Tennis produces a steady stream of matches, but only some of them get people talking. Tournaments
+and broadcasters decide which matches to schedule in prime time and which to promote, and online
+discussion is one of the few direct, large-scale records of what fans care about. This project uses
+r/tennis, the largest tennis community on Reddit, and compares its discussion with what actually
+happened on court.
+
+The project asks two questions:
+
+1. **What gets attention?** How much of a match's discussion is explained by the match itself:
+   event level, round, rankings and ranking gap, upsets, number of sets, and whether a Big 3 player
+   (Federer, Nadal or Djokovic) is involved?
+2. **How do fans feel about players, and does it follow results?** Are winners discussed more
+   positively than losers, how does sentiment toward the Big 3 change from 2012 to 2018, and can a
+   single event, such as the 2018 US Open women's final, move sentiment more than results do?
+
+All processing is written in Apache Spark [@zaharia2016spark], so the same code runs on one machine
+or on a cluster. The data and code are in the project's
+[GitHub repository](https://github.com/Laurent2503/tennis-reddit-analysis), and a
+[companion website](https://laurent2503.github.io/tennis-reddit-analysis/) has longer versions of
+each section.
+
+# Data
+
+## Sources
+
+- **ConvoKit r/tennis corpus** [@chang2020convokit]: every post and comment on r/tennis from the
+  subreddit's start through October 2018, with author, time, score and thread. The download is 194 MB
+  of zipped JSON.
+- **ATP and WTA match data** [@sackmann_atp; @sackmann_wta]: every tour-level singles match with
+  date, tournament (level, surface, start date), round, both players' names and rankings, score and
+  length in minutes. The original repositories are no longer public, so the files come from public
+  forks of them.
+
+The proposal also planned to compare the Federer, Nadal and Djokovic fan subreddits. They exist in
+ConvoKit but are too small to use (the largest is 0.6 MB zipped), so all player analysis uses r/tennis.
+
+| | |
+|---|---|
+| Posts and comments, 2012–2018 | 1,904,293 |
+| Threads, all years | 96,033 |
+| ATP and WTA matches, 2011–2018 | 45,903 |
+| Raw data on S3 (parquet and match CSVs) | 297 MB |
+
+: Data size. {#tbl-size}
+
+## Processing
+
+The corpus is not loaded into ConvoKit's own `Corpus` object, which holds everything in memory.
+Spark reads the line-delimited JSON directly, flattens the nested metadata into columns, adds UTC
+time columns, flags the post that opened each thread, and writes parquet partitioned by year to S3.
+A 1% sample (fixed seed) is written as well for developing code quickly; all reported numbers come
+from the full data.
+
+Cleaning keeps 2012–2018 (earlier years have fewer than 9,000 posts and comments in total), flags the
+5.4% of posts and comments that are `[deleted]` or `[removed]` (counted in volume, excluded from text
+analysis), and strips accents and lowercases text before name matching, so "Čilić" matches "cilic".
+
+**Player mentions.** Each of 25 players (13 ATP, 12 WTA) has a list of names and nicknames ("Fed",
+"Rafa", "Nole"), combined into one case-insensitive regular expression with word boundaries. Spark
+tests each comment against all 25 expressions with its built-in `rlike` and creates one row per
+(comment, player). A comment that names two players counts once for each.
+
+## Linking threads to matches
+
+r/tennis opens a **Match Thread** for big matches and sometimes a **Post-Match Thread**. Smaller
+matches are discussed in **result posts**, whose titles read like a result ("vs", "def", "beats", or
+a score such as "6-4"). These three types give 13,261 candidate threads. A thread is linked to a
+match when both players' surnames appear in the title (after replacing nicknames with surnames) and
+the thread was posted between 1 day before and 16 days after the tournament's start date, because
+the match data only records when each tournament starts. If several matches fit, the latest
+tournament is kept.
+
+Comparing every thread with every match would mean about 600 million pairs. Instead, each title is
+split into one row per word and joined to matches on the winner's surname, an equality join that
+Spark distributes efficiently; the loser's name and the date window are then checked only on those
+candidate pairs.
+
+| Thread type | Threads | Median comments | Linked | Link rate |
+|---|---|---|---|---|
+| Match thread | 746 | 90 | 683 | 92% |
+| Post-match thread | 530 | 4 | 347 | 65% |
+| Result post | 11,985 | 1 | 7,736 | 65% |
+| Total | 13,261 | | 8,766 | |
+
+: Thread types and linking. {#tbl-linking}
+
+In total, 8,766 threads link to **4,271 matches**. A hand check of 100 random linked result posts
+found more than 90% linked to the correct match.
+
+# Exploratory analysis
+
+## Volume
+
+Activity grows every year: there were 22 times more comments in 2018 (611,423) than in 2012 (27,842),
+and 2017–2018 account for 63% of all discussion (@fig-volume). Because of this growth, comparisons
+over time use shares and averages rather than raw counts. The busiest days are all Grand Slam days;
+the top two are the 2018 Wimbledon semi-final day (Anderson–Isner and Djokovic–Nadal, 19,171
+comments) and the 2017 Australian Open final between Federer and Nadal (18,901).
+
+![Monthly posts and comments on r/tennis.](images/volume_monthly.png){#fig-volume width=85%}
+
+## Who fans talk about
+
+29% of comments mention at least one of the 25 players. **87% of mentions are of men's players**
+and 13% of women's players; Serena Williams is the only woman in the top ten (@fig-mentions). The
+dictionary lists slightly more men than women, but even the most discussed women are far behind the
+Big 3, so this coverage gap is reported as a finding and kept in mind in the comparisons below.
+
+![Comments mentioning each player, 2012–2018.](images/mentions_by_player.png){#fig-mentions width=85%}
+
+## First look at attention
+
+Before any modelling, the 683 linked match threads already show three patterns (@fig-attention):
+Grand Slam threads have a median of 206 comments against 76 at Masters/Premier events and 33 at
+smaller events; at each event level, threads with a Big 3 player have a higher median; and threads
+where the lower-ranked player won have a higher median (162 against 93). These are raw medians, so
+the attention model tests them with the other features held fixed.
+
+![Median comments per match thread by event level and Big 3 involvement.](images/attention_by_level_big3.png){#fig-attention width=80%}
+
+# Methods
+
+## Sentiment
+
+**VADER** [@hutto2014vader] is a rule-based sentiment model built for social media. Each word has a
+score from −4 to +4, and rules handle negation ("not good"), intensifiers, capitals and exclamation
+marks. The result is a compound score from −1 (very negative) to +1 (very positive), with the usual
+cut-offs of ≥ 0.05 for positive and ≤ −0.05 for negative.
+
+Two changes adapt it to tennis:
+
+- **Score only the part about the player.** If a comment names several players, only the sentences
+  that name this player are scored, so "Nadal was great. Thiem looked lost." is positive for Nadal and
+  negative for Thiem.
+- **A tennis lexicon of 38 words.** General VADER misreads sports language: "he killed it", "sick
+  backhand" and "insane rally" score as negative, and "GOAT", "clutch" or "choker" are missing. With
+  the lexicon, "Federer absolutely killed it today, what a beast" moves from −0.70 to +0.65. The
+  lexicon changes the label of 1.7% of mentions, mostly from negative to positive.
+
+In Spark, scoring runs in a **pandas UDF**: each executor receives batches of comments as pandas
+tables through Apache Arrow, scores them with VADER in Python, and returns the scores as new columns.
+The 771,560 scored mentions are written back to S3 as parquet.
+
+**Hand check.** I read 100 random mentions and judged whether the label was right for the named
+player. About **60%** were right overall, but about **90%** when the comment names only one player.
+Comparisons cause most errors: in 37 of the 100 comments the player shares a sentence with another
+player, and VADER scores the text, not who it is about ("Nadal was brilliant, Federer looked slow"
+gives both the same score). **All sentiment results below therefore use only the 368,536 mentions
+(48%) from comments that name one player.**
+
+## Attention model
+
+The attention model has one row per match with at least one linked thread (4,271 matches). The
+target is **log(1 + total comments)** across the match's threads, because comment counts are very
+skewed (the median match has 2 comments, the biggest finals thousands). The features describe the
+match only, never the discussion:
+
+| Feature | Meaning |
+|---|---|
+| Event level | Grand Slam, Tour Finals, Masters / Premier, other tour events (reference) |
+| Round | 1 = first round of a 128 draw, up to 7 = final |
+| Big 3 players | Number of Federer, Nadal and Djokovic in the match (0–2) |
+| Best ranking, ranking gap | Log ranking of the better player; log difference between the two |
+| Upset | The lower-ranked player won |
+| Sets, minutes, retirement | How long and how close the match was |
+| Best of five, surface, tour, year | Format, conditions, women's match, subreddit growth |
+
+: Features of the attention model. {#tbl-features}
+
+"Has a Match Thread" is left out on purpose: moderators open match threads for matches they already
+expect to be big, so it is a consequence of attention rather than a cause.
+
+The models use **Spark MLlib** [@meng2016mllib], Spark's machine learning library. One `Pipeline`
+indexes and one-hot encodes the categorical features, assembles all features into one vector, and
+fits the model, so training and test data go through exactly the same steps. The matches are split
+80/20 into training (3,467) and test (804) sets with a fixed seed, and four models are compared on the
+test set: a baseline that always predicts the training mean, linear regression, a random forest
+(200 trees, depth 6), and gradient-boosted trees [@friedman2001gbm]. The gradient-boosted trees are
+tuned with 3-fold cross-validation over tree depth (3 or 5) and learning rate (0.05 or 0.1).
+
+# Results
+
+## What drives attention
+
+| Model | RMSE | MAE | R² (test) |
+|---|---|---|---|
+| Baseline (training mean) | 1.92 | 1.55 | 0.00 |
+| Linear regression | 1.37 | 1.08 | 0.49 |
+| Random forest | 1.24 | 0.99 | 0.59 |
+| **Gradient-boosted trees** | **1.20** | **0.94** | **0.61** |
+
+: Model performance on the 804 test matches (target: log comments). {#tbl-models}
+
+**From match facts alone, gradient-boosted trees explain 61% of the variation in how much a match
+is discussed** (@tbl-models; best setting: depth 3, learning rate 0.1, 60 trees). The tree models
+beat the linear model, which suggests interactions: a Big 3 player in a Grand Slam final is worth
+more than the two effects added up.
+
+![Test-set predictions against actual comment volume (log scale).](images/pred_vs_actual.png){#fig-pred width=60%}
+
+Predictions are pulled toward the middle (@fig-pred). For the 28 test matches with more than 500
+comments, the model predicts about 3.8 times too few comments on average. The biggest discussions
+depend on things these features do not capture, such as rivalries, storylines and controversy.
+
+![Feature importance in the gradient-boosted trees model (top 12).](images/feature_importance.png){#fig-importance width=75%}
+
+Feature importance (@fig-importance) shows which features the trees use; the linear model gives the
+direction and size of each effect. With a log target, each coefficient converts to a percentage
+change in comments with the other features held fixed:
+
+| Feature | Effect on comments |
+|---|---|
+| Grand Slam (vs other tour events) | +377% (4.8×) |
+| Each Big 3 player in the match | +239% (3.4×) |
+| Tour Finals / Masters and Premier | +131% / +68% |
+| Upset (lower-ranked player won) | +54% |
+| Each round later in the draw | +51% |
+| Each extra set played | +41% |
+| Each year (subreddit growth) | +6% |
+| Women's (WTA) match | −39% |
+
+: Effects in the linear model. {#tbl-effects}
+
+**The size of the moment matters most, then who is playing, then surprise.** Round and event level
+together account for about 45% of the importance in the boosted trees. Each Big 3 player multiplies
+attention by about 3.4 even after controlling for event, round and ranking, so star power is more than
+being highly ranked. Upsets and longer matches draw more discussion, but less than the event and the
+players. Women's matches get about 39% fewer comments than comparable men's matches, the same gap
+seen in player mentions.
+
+## Winners and losers
+
+Mentions in threads linked to a match can be split by whether the named player won or lost. To keep a
+few huge threads from driving the result, @fig-gap compares winner and loser **inside each thread**,
+so every thread counts once.
+
+![Winner's mean sentiment minus the loser's within the same thread, with 95% intervals.](images/winner_loser_gap.png){#fig-gap width=80%}
+
+| Thread type | Threads | Mean gap (winner − loser) | 95% interval | Winner higher |
+|---|---|---|---|---|
+| Post-match threads | 91 | 0.149 | 0.105 to 0.193 | 79% |
+| Match threads | 271 | 0.080 | 0.057 to 0.103 | 70% |
+| Result posts | 351 | 0.056 | 0.007 to 0.105 | 54% |
+
+: Within-thread sentiment gap between winner and loser. {#tbl-gap}
+
+**Winners are discussed more positively than losers.** In post-match threads the winner's mentions
+average 0.15 higher (on a −1 to +1 scale where a typical mention scores about 0.2), and the winner is
+ahead in 79% of threads. Match threads show a smaller but clear gap; result posts show only weak
+evidence. Match threads also contain comments posted after the match ended, so this does not show
+that fans favour the eventual winner before the result is known.
+
+## The Big 3 over time
+
+![Mean sentiment per year for Federer, Nadal, Djokovic and all 25 players.](images/big3_yearly.png){#fig-big3 width=80%}
+
+Federer scores above Nadal and Djokovic in every year from 2012 to 2018 (@fig-big3). The lead is
+small (2018: 0.201 against 0.180 for both) but consistent. Titles did not lift Djokovic above the
+average: in 2015, when he won three of the four majors, he was only level with it (0.217 against
+0.220). The whole subreddit becomes less positive, from 0.284 in 2012 to 0.172 in 2018, so a falling
+line for one player mostly reflects this general trend. Relative to the all-player average
+(@fig-big3-average), Grand Slam titles do not line up with clear, lasting rises: fans react to single
+matches, but their view of each player changes little over months.
+
+![Big 3 sentiment relative to the all-player average; dots mark Grand Slam titles.](images/big3_vs_average.png){#fig-big3-average width=80%}
+
+## Case study: the 2018 US Open women's final
+
+![Serena Williams' monthly sentiment, 2017–2018.](images/serena_2018.png){#fig-serena width=75%}
+
+In September 2018, the month of the final between Serena Williams and Naomi Osaka and the dispute
+between Williams and the umpire, sentiment toward Williams fell to **−0.09**, with 48.5% of 5,676
+mentions negative (@fig-serena). In August it was 0.14, and Osaka's sentiment in September was 0.20.
+**This one month explains Williams' low overall score:** her average over all years is 0.124, second
+lowest of the 25 players, but 0.211 without September 2018, close to Federer's. Match statistics
+would not predict this. VADER scores words, so part of the negative score may come from fans
+describing the dispute rather than criticising her; these comments were not checked by hand.
+
+![Mean sentiment per player, 2012–2018, comments that name one player.](images/single_by_player.png){#fig-players width=80%}
+
+Every player's average is positive (@fig-players), as is usual for VADER on fan forums, so
+differences matter more than levels, and players with few mentions can be moved by a single event.
+
+# Spark at scale
+
+## Is the data big, and does the code scale?
+
+Honestly, the data is not big yet: about 300 MB of parquet would fit in the 7.6 GB of RAM of the
+development machine. The project is still written in Spark end to end, so more years, more
+subreddits or a full Reddit dump can be added without rewriting anything. Four design choices keep it
+scalable:
+
+- **No full-table `toPandas()` or `collect()`.** Rows leave Spark only after an aggregation, a limit or
+  a sample; tables that grow with the data are written back to S3 as parquet.
+- **No row-by-row Python for text matching.** Mentions use Spark's built-in `rlike` and accent removal
+  uses `translate`, which run inside the JVM on every executor. VADER, the one Python step, uses a
+  pandas UDF that moves whole batches through Arrow.
+- **No cross join.** Thread linking uses the equality join described above.
+- **Parallelism and paths follow the cluster.** The sentiment job repartitions to three times the
+  available cores, and inputs and outputs are S3 paths, so a larger cluster is one setting.
+
+The one step that does not scale beyond memory is reading ConvoKit's thread list, a single JSON object
+that Spark cannot split. It has one row per thread (96,033), not per comment, and would be streamed
+into JSON lines for a much larger corpus.
+
+## The cluster
+
+Data conversion, cleaning and the EDA ran in Spark local mode on one EC2 instance (2 vCPUs, 7.6 GB
+RAM) in an AWS Academy Learner Lab. The sentiment scoring and the attention model ran on **Amazon EMR
+7.2.0** (Spark 3.5.1, Java 17): one primary and two core `m5.xlarge` nodes (4 vCPUs, 16 GB each),
+with one executor and 4 cores per core node. One script uploads the code to S3, creates the cluster
+with a bootstrap action that installs the Python packages, runs the two jobs as EMR steps, and
+terminates the cluster when they finish. The YARN container logs confirm that both jobs ran on two
+executors, one on each core node.
+
+![Timeline of the full run on the EMR cluster.](images/emr_timeline.png){#fig-timeline width=85%}
+
+The full run took about 15 minutes (@fig-timeline): about 4 minutes to start the cluster, 5 min 46 s
+for sentiment on 1.8 million comments, and 3 minutes for the attention model. At about $0.72 per hour
+for the cluster, it cost about **$0.18**; all cluster runs together, including two failed bootstraps
+and a sample test, cost about $0.40.
+
+| Stage of the attention model | EC2 (2 cores) | EMR (8 cores) | Speed-up |
+|---|---|---|---|
+| Feature engineering | 15.2 s | 13.9 s | 1.1× |
+| Linear regression | 10.8 s | 7.6 s | 1.4× |
+| Random forest | 14.2 s | 7.0 s | 2.0× |
+| GBT cross-validation (12 fits + refit) | 257.5 s | 128.6 s | 2.0× |
+| **Total** | **297.7 s** | **157.1 s** | **1.9×** |
+
+: The same attention model on one machine and on the cluster. {#tbl-speed}
+
+The cluster ran the attention model 1.9 times faster (@tbl-speed). With only 4,271 rows, much of each
+stage is scheduling overhead rather than computation, so four times the cores gives about twice the
+speed. The sentiment job ran on both the 1% sample and the full data on the cluster: 100 times the
+data took under 5 times as long (72 s against 346 s), because fixed start-up costs dominate small runs.
+
+## Wrestling with Spark
+
+| Problem | Solution |
+|---|---|
+| ConvoKit's `Corpus` object loads everything into memory | Read the JSON lines directly with `spark.read.json` |
+| Thread linking would be a 600-million-pair cross join | Equality join on title words and the winner's surname |
+| "Čilić" did not match "cilic", so the 2018 Australian Open final was missed | Strip accents with `translate` before matching |
+| Shared Python modules missing on executors | Ship them with `--py-files` on EMR and `addPyFile` locally |
+| pandas UDF crashed under Java 21 (Arrow `DirectByteBuffer` error) | Run Spark on Java 17 |
+| EMR bootstrap failed twice (old system numpy) | Install packages in a separate virtual environment on every node |
+| Spark History Server timed out in the Learner Lab | Check executors in the YARN container logs on S3 |
+
+: Problems met while building and running the Spark code. {#tbl-wrestling}
+
+Each failed bootstrap shut the cluster down within about three minutes, so the fixes cost cents, and
+a 1% sample run on the cluster checked the whole setup before the full run.
+
+# Discussion
+
+## Findings
+
+1. **The size of the moment drives attention most, then the players, then surprise.** Grand Slam
+   matches draw about 4.8 times the comments of regular tour matches, each Big 3 player about 3.4
+   times, and upsets 54% more; match facts alone explain 61% of the variation.
+2. **Sentiment follows results match by match.** Winners are discussed more positively than losers in
+   79% of post-match threads and 70% of match threads.
+3. **Over years, titles change little.** Federer stays ahead of Nadal and Djokovic every year, and
+   Djokovic's best season did not lift him above the average.
+4. **One controversy outweighed results.** The 2018 US Open final explains most of Serena Williams'
+   low overall sentiment.
+5. **Women's tennis gets less attention on r/tennis:** 13% of player mentions, and about 39% fewer
+   comments than comparable men's matches.
+
+## Takeaways for tournaments and broadcasters
+
+- **Plan coverage around late rounds and star players.** They bring the most discussion, and their
+  effects add up.
+- **Have content ready for upsets.** They draw more discussion than the event and players predict.
+- **Discussion volume is not approval.** The 2018 US Open women's final was among the most discussed
+  events and the most negative for one player, so sentiment should be tracked next to volume.
+
+These are associations in one online community, not proof of what causes attention.
+
+## Limitations
+
+- **One community.** r/tennis is one, mostly English-speaking online community that discusses men's
+  tennis far more than women's tennis, so the results describe it rather than all fans.
+- **Sentiment accuracy.** Labels are right for about 60% of mentions overall and about 90% for
+  single-player comments, judged by one reader on 100 comments. Using only single-player comments
+  drops half the mentions.
+- **Linking.** Thread titles are inconsistent, so about a third of result-like threads do not link,
+  and the model only covers matches that were discussed at all.
+- **Timing.** Match threads include comments posted after the match, so sentiment cannot be separated
+  into before and after the result.
+
+## Future work
+
+A target-aware (aspect-based) sentiment model would score each player in a comparison comment
+separately and make the other half of the mentions usable. Adding data after 2018, other subreddits or
+other platforms would test whether the patterns hold, and the Spark pipeline is ready for that larger
+input without changes.
+
+# Data and code availability
+
+All code is in the [GitHub repository](https://github.com/Laurent2503/tennis-reddit-analysis): data
+conversion and EDA in `code/eda/`, sentiment in `code/nlp/`, the attention model in `code/ml/`, and the
+EMR launch scripts in `code/emr/`. The companion website is at
+<https://laurent2503.github.io/tennis-reddit-analysis/>.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

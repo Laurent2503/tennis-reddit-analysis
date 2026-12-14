@@ -324,6 +324,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="nav-link" href="./conclusion.html"> 
 <span class="menu-text">Conclusion</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://laurent2503.github.io/tennis-reddit-analysis/report/"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -455,7 +459,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>Milestone 1 runs on this single machine. The data (1.9 million posts and comments) fits comfortably, and local mode uses the same Spark DataFrame code that runs on a cluster. The cluster setup for milestone 2 is documented on its own page.</p>
+<p>Data conversion, cleaning and the EDA run on this single machine. The data (1.9 million posts and comments) fits comfortably, and local mode uses the same Spark DataFrame code that runs on a cluster. The sentiment and model steps also ran on an EMR cluster, documented on the <a href="./cluster.html">Cluster</a> page.</p>
 </section>
 <section id="pipeline" class="level2">
 <h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
@@ -501,7 +505,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Adds time columns</strong>: the Unix <code>timestamp</code> becomes a UTC <code>created_utc</code> timestamp plus <code>date</code>, <code>year</code> and <code>month</code>.</li>
 <li><strong>Flags posts</strong>: an utterance whose <code>id</code> equals its <code>thread_id</code> is the post that opened the thread (<code>is_post</code>); everything else is a comment.</li>
 <li><strong>Writes parquet partitioned by year</strong> (<code>comments/year=2012/</code>, <code>year=2013/</code>, …). Parquet is columnar and compressed, so later jobs read only the columns they need, and a filter on <code>year</code> skips whole folders.</li>
-<li><strong>Writes a 1% random sample</strong> (<code>comments_sample/</code>, fixed seed 42) for developing code quickly. Each milestone’s final numbers come from one run on the full data.</li>
+<li><strong>Writes a 1% random sample</strong> (<code>comments_sample/</code>, fixed seed 42) for developing code quickly. All reported numbers come from runs on the full data.</li>
 </ol>
 <p><code>conversations.json</code> is a single JSON object keyed by thread ID rather than one object per line, so Spark cannot split it. It is small (96,033 threads), so it is read with Python’s <code>json</code> module, converted with pandas and saved as <code>threads/threads.parquet</code>. Nested fields such as <code>gildings</code> are stored as JSON text.</p>
 <p>The parquet folders are then copied to S3 with <code>aws s3 sync</code>.</p>
@@ -567,7 +571,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ol>
 <p>Comparing every thread with every match would mean about 600 million pairs. Instead, each title is split into one row per word and joined to the matches on the <strong>winner’s surname</strong>, an ordinary equality join that Spark handles efficiently. The loser’s surname and the date window are then checked only on those candidate pairs.</p>
 <p>A hand check of 100 random linked result posts found more than 90% linked to the correct match.</p>
-<p><strong>Outputs.</strong> Two tables go back to S3 for milestone 2: <code>linked_threads</code> (one row per linked thread, with its match) and <code>match_attention</code> (one row per match, with the number of threads and total comments across them). Small CSVs and figures are written to this website’s folder and committed to GitHub.</p>
+<p><strong>Outputs.</strong> Two tables go back to S3 for the sentiment and model steps: <code>linked_threads</code> (one row per linked thread, with its match) and <code>match_attention</code> (one row per match, with the number of threads and total comments across them). Small CSVs and figures are written to this website’s folder and committed to GitHub.</p>
 </section>
 </section>
 <section id="storage-layout-on-s3" class="level2">

@@ -289,6 +289,10 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="./conclusion.html"> 
 <span class="menu-text">Conclusion</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://laurent2503.github.io/tennis-reddit-analysis/report/"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -351,7 +355,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Milestone 1 (data conversion, cleaning, EDA) ran on a single EC2 instance in Spark local mode. Milestone 2, the sentiment scoring of 1.8 million comments and the attention model, ran on a <strong>managed Spark cluster on Amazon EMR</strong>. The same scripts run in both places; only the input and output paths (local disk or S3) and the Spark settings differ.</p>
+<p>Data conversion, cleaning and the EDA ran on a single EC2 instance in Spark local mode. The sentiment scoring of 1.8 million comments and the attention model ran on a <strong>managed Spark cluster on Amazon EMR</strong>. The same scripts run in both places; only the input and output paths (local disk or S3) and the Spark settings differ.</p>
 <section id="is-the-data-big-and-is-the-code-ready-for-more" class="level2">
 <h2 class="anchored" data-anchor-id="is-the-data-big-and-is-the-code-ready-for-more">Is the data “big”, and is the code ready for more?</h2>
 <p><strong>Honestly, not big yet.</strong> The r/tennis corpus is 194 MB zipped: 1.9 million posts and comments, about 300 MB of parquet on S3. It would fit in the 7.6 GB of RAM on the development instance. The project is still written in Spark end to end, so that more data (more years, more subreddits, or a full Reddit dump) can be dropped in without rewriting anything, and the same scripts already run unchanged on one machine and on a multi-node cluster.</p>
@@ -696,7 +700,7 @@ Figure&nbsp;2: Time per stage of the attention model on the EC2 instance and on 
 <td>15 minutes, about $0.18</td>
 </tr>
 <tr class="odd">
-<td>All cluster runs for this milestone</td>
+<td>All cluster runs</td>
 <td>About 35 minutes in total (two failed bootstraps, one sample test, one full run), about $0.40</td>
 </tr>
 </tbody>

@@ -21,6 +21,8 @@ website:
         text: Cluster
       - href: conclusion.qmd
         text: Conclusion
+      - href: https://laurent2503.github.io/tennis-reddit-analysis/report/
+        text: Final Report
     right:
       - icon: github
         href: https://github.com/Laurent2503/tennis-reddit-analysis

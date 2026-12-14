@@ -36,9 +36,9 @@ ConvoKit but are tiny (r/rogerfederer is 0.6 MB zipped; r/RafaelNadal and r/nova
 | Other tools | ConvoKit (download), pandas and PyArrow (small tables), matplotlib (figures), Jupyter `nbconvert` (runs the EDA notebook without a browser) |
 | Code | This GitHub repository, cloned on the instance. Jobs run inside `tmux`, so they survive a dropped SSH connection |
 
-Milestone 1 runs on this single machine. The data (1.9 million posts and comments) fits comfortably,
-and local mode uses the same Spark DataFrame code that runs on a cluster. The cluster setup for
-milestone 2 is documented on its own page.
+Data conversion, cleaning and the EDA run on this single machine. The data (1.9 million posts and
+comments) fits comfortably, and local mode uses the same Spark DataFrame code that runs on a cluster.
+The sentiment and model steps also ran on an EMR cluster, documented on the [Cluster](cluster.qmd) page.
 
 ## Pipeline
 
@@ -88,7 +88,7 @@ The conversion:
    columnar and compressed, so later jobs read only the columns they need, and a filter on `year`
    skips whole folders.
 6. **Writes a 1% random sample** (`comments_sample/`, fixed seed 42) for developing code quickly.
-   Each milestone's final numbers come from one run on the full data.
+   All reported numbers come from runs on the full data.
 
 `conversations.json` is a single JSON object keyed by thread ID rather than one object per line,
 so Spark cannot split it. It is small (96,033 threads), so it is read with Python's `json` module,
@@ -152,7 +152,7 @@ checked only on those candidate pairs.
 
 A hand check of 100 random linked result posts found more than 90% linked to the correct match.
 
-**Outputs.** Two tables go back to S3 for milestone 2: `linked_threads` (one row per linked thread,
+**Outputs.** Two tables go back to S3 for the sentiment and model steps: `linked_threads` (one row per linked thread,
 with its match) and `match_attention` (one row per match, with the number of threads and total
 comments across them). Small CSVs and figures are written to this website's folder and committed
 to GitHub.

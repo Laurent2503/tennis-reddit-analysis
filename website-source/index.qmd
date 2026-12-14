@@ -14,6 +14,10 @@ This project joins the ConvoKit Reddit corpus for r/tennis with Jeff Sackmann's
 ATP and WTA match records, so fan discussion can be compared with what actually
 happened on court. All processing runs in Apache Spark on AWS.
 
+**Final report:** the full write-up is a
+[Quarto manuscript](https://laurent2503.github.io/tennis-reddit-analysis/report/),
+with PDF and Word versions under "Other Formats".
+
 ## Questions
 
 1. **What gets attention?** How much of a match thread's comment volume is explained by
@@ -33,5 +37,5 @@ happened on court. All processing runs in Apache Spark on AWS.
 | [EDA](eda.qmd) | Comment volume over time, mentions per player, thread-to-match linking |
 | [NLP](nlp.qmd) | Player mention extraction and VADER sentiment |
 | [ML](ml.qmd) | Spark MLlib model of match-thread attention |
-| [Cluster](cluster.qmd) | How milestone 2 ran on an Amazon EMR Spark cluster: setup, timing, cost |
+| [Cluster](cluster.qmd) | How the sentiment and model steps ran on an Amazon EMR Spark cluster: setup, timing, cost |
 | [Conclusion](conclusion.qmd) | Findings and takeaways for schedulers and broadcasters |

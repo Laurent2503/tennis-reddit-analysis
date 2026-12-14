@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.23">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Laurent Julia Calac">
+<meta name="dcterms.date" content="2026-12-14">
+<meta name="keywords" content="Spark, Reddit, tennis, sentiment analysis, MLlib, AWS EMR">
+
+<title>What Makes Tennis Fans Talk?</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-1fe81d0376b2c50856e68e651e390326.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a74871fe4945b66d259aafc266475145.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+
+
+<meta name="citation_title" content="What Makes Tennis Fans Talk?">
+<meta name="citation_abstract" content="This report studies what drives discussion on r/tennis, Reddit&amp;amp;#039;s main tennis community. About
+1.9 million posts and comments from 2012–2018 (ConvoKit) are joined with every ATP and WTA
+tour-level match (Jeff Sackmann's data), linking 8,766 threads to 4,271 matches. All processing
+runs in Apache Spark: development in local mode on an EC2 instance, and the sentiment scoring and
+machine learning on an Amazon EMR cluster. A Spark MLlib model shows that the size of the moment
+drives attention most, then the players, then surprise: a Grand Slam match draws about 4.8 times
+the comments of a regular tour match, each Big 3 player about 3.4 times, and an upset 54% more.
+Gradient-boosted trees explain 61% of the variation in comment volume from match facts alone.
+VADER sentiment, extended with a tennis lexicon and restricted to comments that name one player
+(about 90% correct in a hand check), shows that winners are discussed more positively than
+losers in 79% of post-match threads. Over years, titles change sentiment little, while one
+controversy, the 2018 US Open women's final, explains most of Serena Williams' low average.
+">
+<meta name="citation_keywords" content="Spark,Reddit,tennis,sentiment analysis,MLlib,AWS EMR">
+<meta name="citation_author" content="Laurent Julia Calac">
+<meta name="citation_publication_date" content="2026-12-14">
+<meta name="citation_cover_date" content="2026-12-14">
+<meta name="citation_year" content="2026">
+<meta name="citation_online_date" content="2026-12-14">
+<meta name="citation_language" content="en">
+<meta name="citation_reference" content="citation_title=ConvoKit: A toolkit for the analysis of conversations;,citation_author=Jonathan P. Chang;,citation_author=Caleb Chiam;,citation_author=Liye Fu;,citation_author=Andrew Z. Wang;,citation_author=Justine Zhang;,citation_author=Cristian Danescu-Niculescu-Mizil;,citation_publication_date=2020;,citation_cover_date=2020;,citation_year=2020;,citation_conference_title=Proceedings of the 21st annual meeting of the special interest group on discourse and dialogue;">
+<meta name="citation_reference" content="citation_title=Tennis_atp: ATP tennis rankings, results, and stats;,citation_author=Jeff Sackmann;,citation_publication_date=2018;,citation_cover_date=2018;,citation_year=2018;,citation_publisher=GitHub repository, CC BY-NC-SA 4.0;">
+<meta name="citation_reference" content="citation_title=Tennis_wta: WTA tennis rankings, results, and stats;,citation_author=Jeff Sackmann;,citation_publication_date=2018;,citation_cover_date=2018;,citation_year=2018;,citation_publisher=GitHub repository, CC BY-NC-SA 4.0;">
+<meta name="citation_reference" content="citation_title=VADER: A parsimonious rule-based model for sentiment analysis of social media text;,citation_author=C. J. Hutto;,citation_author=Eric Gilbert;,citation_publication_date=2014;,citation_cover_date=2014;,citation_year=2014;,citation_volume=8;,citation_conference_title=Proceedings of the international AAAI conference on web and social media;">
+<meta name="citation_reference" content="citation_title=Apache Spark: A unified engine for big data processing;,citation_author=Matei Zaharia;,citation_author=Reynold S. Xin;,citation_author=Patrick Wendell;,citation_author=Tathagata Das;,citation_author=Michael Armbrust;,citation_author=Ankur Dave;,citation_author=Xiangrui Meng;,citation_author=Josh Rosen;,citation_author=Shivaram Venkataraman;,citation_author=Michael J. Franklin;,citation_author=Ali Ghodsi;,citation_author=Joseph Gonzalez;,citation_author=Scott Shenker;,citation_author=Ion Stoica;,citation_publication_date=2016;,citation_cover_date=2016;,citation_year=2016;,citation_issue=11;,citation_volume=59;,citation_journal_title=Communications of the ACM;">
+<meta name="citation_reference" content="citation_title=MLlib: Machine learning in Apache Spark;,citation_author=Xiangrui Meng;,citation_author=Joseph Bradley;,citation_author=Burak Yavuz;,citation_author=Evan Sparks;,citation_author=Shivaram Venkataraman;,citation_author=Davies Liu;,citation_author=Jeremy Freeman;,citation_author=D. B. Tsai;,citation_author=Manish Amde;,citation_author=Sean Owen;,citation_author=Doris Xin;,citation_author=Reynold Xin;,citation_author=Michael J. Franklin;,citation_author=Reza Zadeh;,citation_author=Matei Zaharia;,citation_author=Ameet Talwalkar;,citation_publication_date=2016;,citation_cover_date=2016;,citation_year=2016;,citation_issue=34;,citation_volume=17;,citation_journal_title=Journal of Machine Learning Research;">
+<meta name="citation_reference" content="citation_title=Greedy function approximation: A gradient boosting machine;,citation_author=Jerome H. Friedman;,citation_publication_date=2001;,citation_cover_date=2001;,citation_year=2001;,citation_issue=5;,citation_volume=29;,citation_journal_title=The Annals of Statistics;">
+</head>
+
+<body class="quarto-light">
+
+<header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">What Makes Tennis Fans Talk?</h1>
+            <p class="subtitle lead">Fan attention and sentiment on r/tennis, joined with official match results, 2012–2018</p>
+          </div>
+
+    
+    <div class="quarto-title-meta-container">
+      <div class="quarto-title-meta-column-start">
+            <div class="quarto-title-meta-author">
+          <div class="quarto-title-meta-heading">Author</div>
+          <div class="quarto-title-meta-heading">Affiliation</div>
+          
+                <div class="quarto-title-meta-contents">
+            <p class="author">Laurent Julia Calac </p>
+          </div>
+                <div class="quarto-title-meta-contents">
+                    <p class="affiliation">
+                        Georgetown University
+                      </p>
+                  </div>
+                    </div>
+        
+        <div class="quarto-title-meta">
+
+                      
+                <div>
+            <div class="quarto-title-meta-heading">Published</div>
+            <div class="quarto-title-meta-contents">
+              <p class="date">December 14, 2026</p>
+            </div>
+          </div>
+          
+                
+              </div>
+      </div>
+      <div class="quarto-title-meta-column-end quarto-other-formats-target">
+      <div class="quarto-alternate-formats"><div class="quarto-title-meta-heading">Other Formats</div><div class="quarto-title-meta-contents"><p><a href="index.pdf"><i class="bi bi-file-pdf"></i>PDF</a></p></div><div class="quarto-title-meta-contents"><p><a href="index.docx"><i class="bi bi-file-word"></i>MS Word</a></p></div></div></div>
+    </div>
+
+    <div>
+      <div class="abstract">
+        <div class="block-title">Abstract</div>
+        <p>This report studies what drives discussion on r/tennis, Reddit’s main tennis community. About 1.9 million posts and comments from 2012–2018 (ConvoKit) are joined with every ATP and WTA tour-level match (Jeff Sackmann’s data), linking 8,766 threads to 4,271 matches. All processing runs in Apache Spark: development in local mode on an EC2 instance, and the sentiment scoring and machine learning on an Amazon EMR cluster. A Spark MLlib model shows that the size of the moment drives attention most, then the players, then surprise: a Grand Slam match draws about 4.8 times the comments of a regular tour match, each Big 3 player about 3.4 times, and an upset 54% more. Gradient-boosted trees explain 61% of the variation in comment volume from match facts alone. VADER sentiment, extended with a tennis lexicon and restricted to comments that name one player (about 90% correct in a hand check), shows that winners are discussed more positively than losers in 79% of post-match threads. Over years, titles change sentiment little, while one controversy, the 2018 US Open women’s final, explains most of Serena Williams’ low average.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="keywords">
+        <div class="block-title">Keywords</div>
+        <p>Spark, Reddit, tennis, sentiment analysis, MLlib, AWS EMR</p>
+      </div>
+    </div>
+
+    <div class="quarto-other-links-text-target">
+    </div>  </div>
+</header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data"><span class="header-section-number">2</span> Data</a>
+  <ul class="collapse">
+  <li><a href="#sources" id="toc-sources" class="nav-link" data-scroll-target="#sources"><span class="header-section-number">2.1</span> Sources</a></li>
+  <li><a href="#processing" id="toc-processing" class="nav-link" data-scroll-target="#processing"><span class="header-section-number">2.2</span> Processing</a></li>
+  <li><a href="#linking-threads-to-matches" id="toc-linking-threads-to-matches" class="nav-link" data-scroll-target="#linking-threads-to-matches"><span class="header-section-number">2.3</span> Linking threads to matches</a></li>
+  </ul></li>
+  <li><a href="#exploratory-analysis" id="toc-exploratory-analysis" class="nav-link" data-scroll-target="#exploratory-analysis"><span class="header-section-number">3</span> Exploratory analysis</a>
+  <ul class="collapse">
+  <li><a href="#volume" id="toc-volume" class="nav-link" data-scroll-target="#volume"><span class="header-section-number">3.1</span> Volume</a></li>
+  <li><a href="#who-fans-talk-about" id="toc-who-fans-talk-about" class="nav-link" data-scroll-target="#who-fans-talk-about"><span class="header-section-number">3.2</span> Who fans talk about</a></li>
+  <li><a href="#first-look-at-attention" id="toc-first-look-at-attention" class="nav-link" data-scroll-target="#first-look-at-attention"><span class="header-section-number">3.3</span> First look at attention</a></li>
+  </ul></li>
+  <li><a href="#methods" id="toc-methods" class="nav-link" data-scroll-target="#methods"><span class="header-section-number">4</span> Methods</a>
+  <ul class="collapse">
+  <li><a href="#sentiment" id="toc-sentiment" class="nav-link" data-scroll-target="#sentiment"><span class="header-section-number">4.1</span> Sentiment</a></li>
+  <li><a href="#attention-model" id="toc-attention-model" class="nav-link" data-scroll-target="#attention-model"><span class="header-section-number">4.2</span> Attention model</a></li>
+  </ul></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><span class="header-section-number">5</span> Results</a>
+  <ul class="collapse">
+  <li><a href="#what-drives-attention" id="toc-what-drives-attention" class="nav-link" data-scroll-target="#what-drives-attention"><span class="header-section-number">5.1</span> What drives attention</a></li>
+  <li><a href="#winners-and-losers" id="toc-winners-and-losers" class="nav-link" data-scroll-target="#winners-and-losers"><span class="header-section-number">5.2</span> Winners and losers</a></li>
+  <li><a href="#the-big-3-over-time" id="toc-the-big-3-over-time" class="nav-link" data-scroll-target="#the-big-3-over-time"><span class="header-section-number">5.3</span> The Big 3 over time</a></li>
+  <li><a href="#case-study-the-2018-us-open-womens-final" id="toc-case-study-the-2018-us-open-womens-final" class="nav-link" data-scroll-target="#case-study-the-2018-us-open-womens-final"><span class="header-section-number">5.4</span> Case study: the 2018 US Open women’s final</a></li>
+  </ul></li>
+  <li><a href="#spark-at-scale" id="toc-spark-at-scale" class="nav-link" data-scroll-target="#spark-at-scale"><span class="header-section-number">6</span> Spark at scale</a>
+  <ul class="collapse">
+  <li><a href="#is-the-data-big-and-does-the-code-scale" id="toc-is-the-data-big-and-does-the-code-scale" class="nav-link" data-scroll-target="#is-the-data-big-and-does-the-code-scale"><span class="header-section-number">6.1</span> Is the data big, and does the code scale?</a></li>
+  <li><a href="#the-cluster" id="toc-the-cluster" class="nav-link" data-scroll-target="#the-cluster"><span class="header-section-number">6.2</span> The cluster</a></li>
+  <li><a href="#wrestling-with-spark" id="toc-wrestling-with-spark" class="nav-link" data-scroll-target="#wrestling-with-spark"><span class="header-section-number">6.3</span> Wrestling with Spark</a></li>
+  </ul></li>
+  <li><a href="#discussion" id="toc-discussion" class="nav-link" data-scroll-target="#discussion"><span class="header-section-number">7</span> Discussion</a>
+  <ul class="collapse">
+  <li><a href="#findings" id="toc-findings" class="nav-link" data-scroll-target="#findings"><span class="header-section-number">7.1</span> Findings</a></li>
+  <li><a href="#takeaways-for-tournaments-and-broadcasters" id="toc-takeaways-for-tournaments-and-broadcasters" class="nav-link" data-scroll-target="#takeaways-for-tournaments-and-broadcasters"><span class="header-section-number">7.2</span> Takeaways for tournaments and broadcasters</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations"><span class="header-section-number">7.3</span> Limitations</a></li>
+  <li><a href="#future-work" id="toc-future-work" class="nav-link" data-scroll-target="#future-work"><span class="header-section-number">7.4</span> Future work</a></li>
+  </ul></li>
+  <li><a href="#data-and-code-availability" id="toc-data-and-code-availability" class="nav-link" data-scroll-target="#data-and-code-availability"><span class="header-section-number">8</span> Data and code availability</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content quarto-banner-title-block" id="quarto-document-content">
+
+
+
+  
+
+
+<section id="introduction" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
+<p>Tennis produces a steady stream of matches, but only some of them get people talking. Tournaments and broadcasters decide which matches to schedule in prime time and which to promote, and online discussion is one of the few direct, large-scale records of what fans care about. This project uses r/tennis, the largest tennis community on Reddit, and compares its discussion with what actually happened on court.</p>
+<p>The project asks two questions:</p>
+<ol type="1">
+<li><strong>What gets attention?</strong> How much of a match’s discussion is explained by the match itself: event level, round, rankings and ranking gap, upsets, number of sets, and whether a Big 3 player (Federer, Nadal or Djokovic) is involved?</li>
+<li><strong>How do fans feel about players, and does it follow results?</strong> Are winners discussed more positively than losers, how does sentiment toward the Big 3 change from 2012 to 2018, and can a single event, such as the 2018 US Open women’s final, move sentiment more than results do?</li>
+</ol>
+<p>All processing is written in Apache Spark <span class="citation" data-cites="zaharia2016spark">(<a href="#ref-zaharia2016spark" role="doc-biblioref">Zaharia et al. 2016</a>)</span>, so the same code runs on one machine or on a cluster. The data and code are in the project’s <a href="https://github.com/Laurent2503/tennis-reddit-analysis">GitHub repository</a>, and a <a href="https://laurent2503.github.io/tennis-reddit-analysis/">companion website</a> has longer versions of each section.</p>
+</section>
+<section id="data" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Data</h1>
+<section id="sources" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="sources"><span class="header-section-number">2.1</span> Sources</h2>
+<ul>
+<li><strong>ConvoKit r/tennis corpus</strong> <span class="citation" data-cites="chang2020convokit">(<a href="#ref-chang2020convokit" role="doc-biblioref">Chang et al. 2020</a>)</span>: every post and comment on r/tennis from the subreddit’s start through October 2018, with author, time, score and thread. The download is 194 MB of zipped JSON.</li>
+<li><strong>ATP and WTA match data</strong> <span class="citation" data-cites="sackmann_atp sackmann_wta">(<a href="#ref-sackmann_atp" role="doc-biblioref">Sackmann 2018a</a>, <a href="#ref-sackmann_wta" role="doc-biblioref">2018b</a>)</span>: every tour-level singles match with date, tournament (level, surface, start date), round, both players’ names and rankings, score and length in minutes. The original repositories are no longer public, so the files come from public forks of them.</li>
+</ul>
+<p>The proposal also planned to compare the Federer, Nadal and Djokovic fan subreddits. They exist in ConvoKit but are too small to use (the largest is 0.6 MB zipped), so all player analysis uses r/tennis.</p>
+<div id="tbl-size" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Data size.
+</figcaption>
+<div aria-describedby="tbl-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<tbody>
+<tr class="odd">
+<td>Posts and comments, 2012–2018</td>
+<td>1,904,293</td>
+</tr>
+<tr class="even">
+<td>Threads, all years</td>
+<td>96,033</td>
+</tr>
+<tr class="odd">
+<td>ATP and WTA matches, 2011–2018</td>
+<td>45,903</td>
+</tr>
+<tr class="even">
+<td>Raw data on S3 (parquet and match CSVs)</td>
+<td>297 MB</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="processing" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="processing"><span class="header-section-number">2.2</span> Processing</h2>
+<p>The corpus is not loaded into ConvoKit’s own <code>Corpus</code> object, which holds everything in memory. Spark reads the line-delimited JSON directly, flattens the nested metadata into columns, adds UTC time columns, flags the post that opened each thread, and writes parquet partitioned by year to S3. A 1% sample (fixed seed) is written as well for developing code quickly; all reported numbers come from the full data.</p>
+<p>Cleaning keeps 2012–2018 (earlier years have fewer than 9,000 posts and comments in total), flags the 5.4% of posts and comments that are <code>[deleted]</code> or <code>[removed]</code> (counted in volume, excluded from text analysis), and strips accents and lowercases text before name matching, so “Čilić” matches “cilic”.</p>
+<p><strong>Player mentions.</strong> Each of 25 players (13 ATP, 12 WTA) has a list of names and nicknames (“Fed”, “Rafa”, “Nole”), combined into one case-insensitive regular expression with word boundaries. Spark tests each comment against all 25 expressions with its built-in <code>rlike</code> and creates one row per (comment, player). A comment that names two players counts once for each.</p>
+</section>
+<section id="linking-threads-to-matches" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="linking-threads-to-matches"><span class="header-section-number">2.3</span> Linking threads to matches</h2>
+<p>r/tennis opens a <strong>Match Thread</strong> for big matches and sometimes a <strong>Post-Match Thread</strong>. Smaller matches are discussed in <strong>result posts</strong>, whose titles read like a result (“vs”, “def”, “beats”, or a score such as “6-4”). These three types give 13,261 candidate threads. A thread is linked to a match when both players’ surnames appear in the title (after replacing nicknames with surnames) and the thread was posted between 1 day before and 16 days after the tournament’s start date, because the match data only records when each tournament starts. If several matches fit, the latest tournament is kept.</p>
+<p>Comparing every thread with every match would mean about 600 million pairs. Instead, each title is split into one row per word and joined to matches on the winner’s surname, an equality join that Spark distributes efficiently; the loser’s name and the date window are then checked only on those candidate pairs.</p>
+<div id="tbl-linking" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-linking-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Thread types and linking.
+</figcaption>
+<div aria-describedby="tbl-linking-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Thread type</th>
+<th>Threads</th>
+<th>Median comments</th>
+<th>Linked</th>
+<th>Link rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Match thread</td>
+<td>746</td>
+<td>90</td>
+<td>683</td>
+<td>92%</td>
+</tr>
+<tr class="even">
+<td>Post-match thread</td>
+<td>530</td>
+<td>4</td>
+<td>347</td>
+<td>65%</td>
+</tr>
+<tr class="odd">
+<td>Result post</td>
+<td>11,985</td>
+<td>1</td>
+<td>7,736</td>
+<td>65%</td>
+</tr>
+<tr class="even">
+<td>Total</td>
+<td>13,261</td>
+<td></td>
+<td>8,766</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>In total, 8,766 threads link to <strong>4,271 matches</strong>. A hand check of 100 random linked result posts found more than 90% linked to the correct match.</p>
+</section>
+</section>
+<section id="exploratory-analysis" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Exploratory analysis</h1>
+<section id="volume" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="volume"><span class="header-section-number">3.1</span> Volume</h2>
+<p>Activity grows every year: there were 22 times more comments in 2018 (611,423) than in 2012 (27,842), and 2017–2018 account for 63% of all discussion (<a href="#fig-volume" class="quarto-xref">Figure&nbsp;1</a>). Because of this growth, comparisons over time use shares and averages rather than raw counts. The busiest days are all Grand Slam days; the top two are the 2018 Wimbledon semi-final day (Anderson–Isner and Djokovic–Nadal, 19,171 comments) and the 2017 Australian Open final between Federer and Nadal (18,901).</p>
+<div id="fig-volume" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-volume-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/volume_monthly.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Monthly posts and comments on r/tennis."><img src="images/volume_monthly.png" class="img-fluid figure-img" style="width:85.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-volume-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Monthly posts and comments on r/tennis.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="who-fans-talk-about" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="who-fans-talk-about"><span class="header-section-number">3.2</span> Who fans talk about</h2>
+<p>29% of comments mention at least one of the 25 players. <strong>87% of mentions are of men’s players</strong> and 13% of women’s players; Serena Williams is the only woman in the top ten (<a href="#fig-mentions" class="quarto-xref">Figure&nbsp;2</a>). The dictionary lists slightly more men than women, but even the most discussed women are far behind the Big 3, so this coverage gap is reported as a finding and kept in mind in the comparisons below.</p>
+<div id="fig-mentions" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mentions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/mentions_by_player.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Comments mentioning each player, 2012–2018."><img src="images/mentions_by_player.png" class="img-fluid figure-img" style="width:85.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mentions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Comments mentioning each player, 2012–2018.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="first-look-at-attention" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="first-look-at-attention"><span class="header-section-number">3.3</span> First look at attention</h2>
+<p>Before any modelling, the 683 linked match threads already show three patterns (<a href="#fig-attention" class="quarto-xref">Figure&nbsp;3</a>): Grand Slam threads have a median of 206 comments against 76 at Masters/Premier events and 33 at smaller events; at each event level, threads with a Big 3 player have a higher median; and threads where the lower-ranked player won have a higher median (162 against 93). These are raw medians, so the attention model tests them with the other features held fixed.</p>
+<div id="fig-attention" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-attention-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/attention_by_level_big3.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: Median comments per match thread by event level and Big 3 involvement."><img src="images/attention_by_level_big3.png" class="img-fluid figure-img" style="width:80.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-attention-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Median comments per match thread by event level and Big 3 involvement.
+</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="methods" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Methods</h1>
+<section id="sentiment" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="sentiment"><span class="header-section-number">4.1</span> Sentiment</h2>
+<p><strong>VADER</strong> <span class="citation" data-cites="hutto2014vader">(<a href="#ref-hutto2014vader" role="doc-biblioref">Hutto and Gilbert 2014</a>)</span> is a rule-based sentiment model built for social media. Each word has a score from −4 to +4, and rules handle negation (“not good”), intensifiers, capitals and exclamation marks. The result is a compound score from −1 (very negative) to +1 (very positive), with the usual cut-offs of ≥ 0.05 for positive and ≤ −0.05 for negative.</p>
+<p>Two changes adapt it to tennis:</p>
+<ul>
+<li><strong>Score only the part about the player.</strong> If a comment names several players, only the sentences that name this player are scored, so “Nadal was great. Thiem looked lost.” is positive for Nadal and negative for Thiem.</li>
+<li><strong>A tennis lexicon of 38 words.</strong> General VADER misreads sports language: “he killed it”, “sick backhand” and “insane rally” score as negative, and “GOAT”, “clutch” or “choker” are missing. With the lexicon, “Federer absolutely killed it today, what a beast” moves from −0.70 to +0.65. The lexicon changes the label of 1.7% of mentions, mostly from negative to positive.</li>
+</ul>
+<p>In Spark, scoring runs in a <strong>pandas UDF</strong>: each executor receives batches of comments as pandas tables through Apache Arrow, scores them with VADER in Python, and returns the scores as new columns. The 771,560 scored mentions are written back to S3 as parquet.</p>
+<p><strong>Hand check.</strong> I read 100 random mentions and judged whether the label was right for the named player. About <strong>60%</strong> were right overall, but about <strong>90%</strong> when the comment names only one player. Comparisons cause most errors: in 37 of the 100 comments the player shares a sentence with another player, and VADER scores the text, not who it is about (“Nadal was brilliant, Federer looked slow” gives both the same score). <strong>All sentiment results below therefore use only the 368,536 mentions (48%) from comments that name one player.</strong></p>
+</section>
+<section id="attention-model" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="attention-model"><span class="header-section-number">4.2</span> Attention model</h2>
+<p>The attention model has one row per match with at least one linked thread (4,271 matches). The target is <strong>log(1 + total comments)</strong> across the match’s threads, because comment counts are very skewed (the median match has 2 comments, the biggest finals thousands). The features describe the match only, never the discussion:</p>
+<div id="tbl-features" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-features-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Features of the attention model.
+</figcaption>
+<div aria-describedby="tbl-features-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Event level</td>
+<td>Grand Slam, Tour Finals, Masters / Premier, other tour events (reference)</td>
+</tr>
+<tr class="even">
+<td>Round</td>
+<td>1 = first round of a 128 draw, up to 7 = final</td>
+</tr>
+<tr class="odd">
+<td>Big 3 players</td>
+<td>Number of Federer, Nadal and Djokovic in the match (0–2)</td>
+</tr>
+<tr class="even">
+<td>Best ranking, ranking gap</td>
+<td>Log ranking of the better player; log difference between the two</td>
+</tr>
+<tr class="odd">
+<td>Upset</td>
+<td>The lower-ranked player won</td>
+</tr>
+<tr class="even">
+<td>Sets, minutes, retirement</td>
+<td>How long and how close the match was</td>
+</tr>
+<tr class="odd">
+<td>Best of five, surface, tour, year</td>
+<td>Format, conditions, women’s match, subreddit growth</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>“Has a Match Thread” is left out on purpose: moderators open match threads for matches they already expect to be big, so it is a consequence of attention rather than a cause.</p>
+<p>The models use <strong>Spark MLlib</strong> <span class="citation" data-cites="meng2016mllib">(<a href="#ref-meng2016mllib" role="doc-biblioref">Meng et al. 2016</a>)</span>, Spark’s machine learning library. One <code>Pipeline</code> indexes and one-hot encodes the categorical features, assembles all features into one vector, and fits the model, so training and test data go through exactly the same steps. The matches are split 80/20 into training (3,467) and test (804) sets with a fixed seed, and four models are compared on the test set: a baseline that always predicts the training mean, linear regression, a random forest (200 trees, depth 6), and gradient-boosted trees <span class="citation" data-cites="friedman2001gbm">(<a href="#ref-friedman2001gbm" role="doc-biblioref">Friedman 2001</a>)</span>. The gradient-boosted trees are tuned with 3-fold cross-validation over tree depth (3 or 5) and learning rate (0.05 or 0.1).</p>
+</section>
+</section>
+<section id="results" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Results</h1>
+<section id="what-drives-attention" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="what-drives-attention"><span class="header-section-number">5.1</span> What drives attention</h2>
+<div id="tbl-models" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Model performance on the 804 test matches (target: log comments).
+</figcaption>
+<div aria-describedby="tbl-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>RMSE</th>
+<th>MAE</th>
+<th>R² (test)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Baseline (training mean)</td>
+<td>1.92</td>
+<td>1.55</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<td>Linear regression</td>
+<td>1.37</td>
+<td>1.08</td>
+<td>0.49</td>
+</tr>
+<tr class="odd">
+<td>Random forest</td>
+<td>1.24</td>
+<td>0.99</td>
+<td>0.59</td>
+</tr>
+<tr class="even">
+<td><strong>Gradient-boosted trees</strong></td>
+<td><strong>1.20</strong></td>
+<td><strong>0.94</strong></td>
+<td><strong>0.61</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>From match facts alone, gradient-boosted trees explain 61% of the variation in how much a match is discussed</strong> (<a href="#tbl-models" class="quarto-xref">Table&nbsp;4</a>; best setting: depth 3, learning rate 0.1, 60 trees). The tree models beat the linear model, which suggests interactions: a Big 3 player in a Grand Slam final is worth more than the two effects added up.</p>
+<div id="fig-pred" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pred-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/pred_vs_actual.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Test-set predictions against actual comment volume (log scale)."><img src="images/pred_vs_actual.png" class="img-fluid figure-img" style="width:60.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pred-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Test-set predictions against actual comment volume (log scale).
+</figcaption>
+</figure>
+</div>
+<p>Predictions are pulled toward the middle (<a href="#fig-pred" class="quarto-xref">Figure&nbsp;4</a>). For the 28 test matches with more than 500 comments, the model predicts about 3.8 times too few comments on average. The biggest discussions depend on things these features do not capture, such as rivalries, storylines and controversy.</p>
+<div id="fig-importance" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-importance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/feature_importance.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: Feature importance in the gradient-boosted trees model (top 12)."><img src="images/feature_importance.png" class="img-fluid figure-img" style="width:75.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-importance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Feature importance in the gradient-boosted trees model (top 12).
+</figcaption>
+</figure>
+</div>
+<p>Feature importance (<a href="#fig-importance" class="quarto-xref">Figure&nbsp;5</a>) shows which features the trees use; the linear model gives the direction and size of each effect. With a log target, each coefficient converts to a percentage change in comments with the other features held fixed:</p>
+<div id="tbl-effects" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-effects-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Effects in the linear model.
+</figcaption>
+<div aria-describedby="tbl-effects-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Effect on comments</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Grand Slam (vs other tour events)</td>
+<td>+377% (4.8×)</td>
+</tr>
+<tr class="even">
+<td>Each Big 3 player in the match</td>
+<td>+239% (3.4×)</td>
+</tr>
+<tr class="odd">
+<td>Tour Finals / Masters and Premier</td>
+<td>+131% / +68%</td>
+</tr>
+<tr class="even">
+<td>Upset (lower-ranked player won)</td>
+<td>+54%</td>
+</tr>
+<tr class="odd">
+<td>Each round later in the draw</td>
+<td>+51%</td>
+</tr>
+<tr class="even">
+<td>Each extra set played</td>
+<td>+41%</td>
+</tr>
+<tr class="odd">
+<td>Each year (subreddit growth)</td>
+<td>+6%</td>
+</tr>
+<tr class="even">
+<td>Women’s (WTA) match</td>
+<td>−39%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>The size of the moment matters most, then who is playing, then surprise.</strong> Round and event level together account for about 45% of the importance in the boosted trees. Each Big 3 player multiplies attention by about 3.4 even after controlling for event, round and ranking, so star power is more than being highly ranked. Upsets and longer matches draw more discussion, but less than the event and the players. Women’s matches get about 39% fewer comments than comparable men’s matches, the same gap seen in player mentions.</p>
+</section>
+<section id="winners-and-losers" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="winners-and-losers"><span class="header-section-number">5.2</span> Winners and losers</h2>
+<p>Mentions in threads linked to a match can be split by whether the named player won or lost. To keep a few huge threads from driving the result, <a href="#fig-gap" class="quarto-xref">Figure&nbsp;6</a> compares winner and loser <strong>inside each thread</strong>, so every thread counts once.</p>
+<div id="fig-gap" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/winner_loser_gap.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;6: Winner’s mean sentiment minus the loser’s within the same thread, with 95% intervals."><img src="images/winner_loser_gap.png" class="img-fluid figure-img" style="width:80.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Winner’s mean sentiment minus the loser’s within the same thread, with 95% intervals.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-gap" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Within-thread sentiment gap between winner and loser.
+</figcaption>
+<div aria-describedby="tbl-gap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Thread type</th>
+<th>Threads</th>
+<th>Mean gap (winner − loser)</th>
+<th>95% interval</th>
+<th>Winner higher</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Post-match threads</td>
+<td>91</td>
+<td>0.149</td>
+<td>0.105 to 0.193</td>
+<td>79%</td>
+</tr>
+<tr class="even">
+<td>Match threads</td>
+<td>271</td>
+<td>0.080</td>
+<td>0.057 to 0.103</td>
+<td>70%</td>
+</tr>
+<tr class="odd">
+<td>Result posts</td>
+<td>351</td>
+<td>0.056</td>
+<td>0.007 to 0.105</td>
+<td>54%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Winners are discussed more positively than losers.</strong> In post-match threads the winner’s mentions average 0.15 higher (on a −1 to +1 scale where a typical mention scores about 0.2), and the winner is ahead in 79% of threads. Match threads show a smaller but clear gap; result posts show only weak evidence. Match threads also contain comments posted after the match ended, so this does not show that fans favour the eventual winner before the result is known.</p>
+</section>
+<section id="the-big-3-over-time" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="the-big-3-over-time"><span class="header-section-number">5.3</span> The Big 3 over time</h2>
+<div id="fig-big3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-big3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/big3_yearly.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;7: Mean sentiment per year for Federer, Nadal, Djokovic and all 25 players."><img src="images/big3_yearly.png" class="img-fluid figure-img" style="width:80.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-big3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Mean sentiment per year for Federer, Nadal, Djokovic and all 25 players.
+</figcaption>
+</figure>
+</div>
+<p>Federer scores above Nadal and Djokovic in every year from 2012 to 2018 (<a href="#fig-big3" class="quarto-xref">Figure&nbsp;7</a>). The lead is small (2018: 0.201 against 0.180 for both) but consistent. Titles did not lift Djokovic above the average: in 2015, when he won three of the four majors, he was only level with it (0.217 against 0.220). The whole subreddit becomes less positive, from 0.284 in 2012 to 0.172 in 2018, so a falling line for one player mostly reflects this general trend. Relative to the all-player average (<a href="#fig-big3-average" class="quarto-xref">Figure&nbsp;8</a>), Grand Slam titles do not line up with clear, lasting rises: fans react to single matches, but their view of each player changes little over months.</p>
+<div id="fig-big3-average" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-big3-average-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/big3_vs_average.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;8: Big 3 sentiment relative to the all-player average; dots mark Grand Slam titles."><img src="images/big3_vs_average.png" class="img-fluid figure-img" style="width:80.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-big3-average-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Big 3 sentiment relative to the all-player average; dots mark Grand Slam titles.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-study-the-2018-us-open-womens-final" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="case-study-the-2018-us-open-womens-final"><span class="header-section-number">5.4</span> Case study: the 2018 US Open women’s final</h2>
+<div id="fig-serena" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-serena-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/serena_2018.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;9: Serena Williams’ monthly sentiment, 2017–2018."><img src="images/serena_2018.png" class="img-fluid figure-img" style="width:75.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-serena-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: Serena Williams’ monthly sentiment, 2017–2018.
+</figcaption>
+</figure>
+</div>
+<p>In September 2018, the month of the final between Serena Williams and Naomi Osaka and the dispute between Williams and the umpire, sentiment toward Williams fell to <strong>−0.09</strong>, with 48.5% of 5,676 mentions negative (<a href="#fig-serena" class="quarto-xref">Figure&nbsp;9</a>). In August it was 0.14, and Osaka’s sentiment in September was 0.20. <strong>This one month explains Williams’ low overall score:</strong> her average over all years is 0.124, second lowest of the 25 players, but 0.211 without September 2018, close to Federer’s. Match statistics would not predict this. VADER scores words, so part of the negative score may come from fans describing the dispute rather than criticising her; these comments were not checked by hand.</p>
+<div id="fig-players" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-players-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/single_by_player.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;10: Mean sentiment per player, 2012–2018, comments that name one player."><img src="images/single_by_player.png" class="img-fluid figure-img" style="width:80.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-players-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: Mean sentiment per player, 2012–2018, comments that name one player.
+</figcaption>
+</figure>
+</div>
+<p>Every player’s average is positive (<a href="#fig-players" class="quarto-xref">Figure&nbsp;10</a>), as is usual for VADER on fan forums, so differences matter more than levels, and players with few mentions can be moved by a single event.</p>
+</section>
+</section>
+<section id="spark-at-scale" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Spark at scale</h1>
+<section id="is-the-data-big-and-does-the-code-scale" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="is-the-data-big-and-does-the-code-scale"><span class="header-section-number">6.1</span> Is the data big, and does the code scale?</h2>
+<p>Honestly, the data is not big yet: about 300 MB of parquet would fit in the 7.6 GB of RAM of the development machine. The project is still written in Spark end to end, so more years, more subreddits or a full Reddit dump can be added without rewriting anything. Four design choices keep it scalable:</p>
+<ul>
+<li><strong>No full-table <code>toPandas()</code> or <code>collect()</code>.</strong> Rows leave Spark only after an aggregation, a limit or a sample; tables that grow with the data are written back to S3 as parquet.</li>
+<li><strong>No row-by-row Python for text matching.</strong> Mentions use Spark’s built-in <code>rlike</code> and accent removal uses <code>translate</code>, which run inside the JVM on every executor. VADER, the one Python step, uses a pandas UDF that moves whole batches through Arrow.</li>
+<li><strong>No cross join.</strong> Thread linking uses the equality join described above.</li>
+<li><strong>Parallelism and paths follow the cluster.</strong> The sentiment job repartitions to three times the available cores, and inputs and outputs are S3 paths, so a larger cluster is one setting.</li>
+</ul>
+<p>The one step that does not scale beyond memory is reading ConvoKit’s thread list, a single JSON object that Spark cannot split. It has one row per thread (96,033), not per comment, and would be streamed into JSON lines for a much larger corpus.</p>
+</section>
+<section id="the-cluster" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="the-cluster"><span class="header-section-number">6.2</span> The cluster</h2>
+<p>Data conversion, cleaning and the EDA ran in Spark local mode on one EC2 instance (2 vCPUs, 7.6 GB RAM) in an AWS Academy Learner Lab. The sentiment scoring and the attention model ran on <strong>Amazon EMR 7.2.0</strong> (Spark 3.5.1, Java 17): one primary and two core <code>m5.xlarge</code> nodes (4 vCPUs, 16 GB each), with one executor and 4 cores per core node. One script uploads the code to S3, creates the cluster with a bootstrap action that installs the Python packages, runs the two jobs as EMR steps, and terminates the cluster when they finish. The YARN container logs confirm that both jobs ran on two executors, one on each core node.</p>
+<div id="fig-timeline" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/emr_timeline.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Figure&nbsp;11: Timeline of the full run on the EMR cluster."><img src="images/emr_timeline.png" class="img-fluid figure-img" style="width:85.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11: Timeline of the full run on the EMR cluster.
+</figcaption>
+</figure>
+</div>
+<p>The full run took about 15 minutes (<a href="#fig-timeline" class="quarto-xref">Figure&nbsp;11</a>): about 4 minutes to start the cluster, 5 min 46 s for sentiment on 1.8 million comments, and 3 minutes for the attention model. At about $0.72 per hour for the cluster, it cost about <strong>$0.18</strong>; all cluster runs together, including two failed bootstraps and a sample test, cost about $0.40.</p>
+<div id="tbl-speed" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-speed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7: The same attention model on one machine and on the cluster.
+</figcaption>
+<div aria-describedby="tbl-speed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stage of the attention model</th>
+<th>EC2 (2 cores)</th>
+<th>EMR (8 cores)</th>
+<th>Speed-up</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Feature engineering</td>
+<td>15.2 s</td>
+<td>13.9 s</td>
+<td>1.1×</td>
+</tr>
+<tr class="even">
+<td>Linear regression</td>
+<td>10.8 s</td>
+<td>7.6 s</td>
+<td>1.4×</td>
+</tr>
+<tr class="odd">
+<td>Random forest</td>
+<td>14.2 s</td>
+<td>7.0 s</td>
+<td>2.0×</td>
+</tr>
+<tr class="even">
+<td>GBT cross-validation (12 fits + refit)</td>
+<td>257.5 s</td>
+<td>128.6 s</td>
+<td>2.0×</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td><strong>297.7 s</strong></td>
+<td><strong>157.1 s</strong></td>
+<td><strong>1.9×</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The cluster ran the attention model 1.9 times faster (<a href="#tbl-speed" class="quarto-xref">Table&nbsp;7</a>). With only 4,271 rows, much of each stage is scheduling overhead rather than computation, so four times the cores gives about twice the speed. The sentiment job ran on both the 1% sample and the full data on the cluster: 100 times the data took under 5 times as long (72 s against 346 s), because fixed start-up costs dominate small runs.</p>
+</section>
+<section id="wrestling-with-spark" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="wrestling-with-spark"><span class="header-section-number">6.3</span> Wrestling with Spark</h2>
+<div id="tbl-wrestling" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-wrestling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8: Problems met while building and running the Spark code.
+</figcaption>
+<div aria-describedby="tbl-wrestling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ConvoKit’s <code>Corpus</code> object loads everything into memory</td>
+<td>Read the JSON lines directly with <code>spark.read.json</code></td>
+</tr>
+<tr class="even">
+<td>Thread linking would be a 600-million-pair cross join</td>
+<td>Equality join on title words and the winner’s surname</td>
+</tr>
+<tr class="odd">
+<td>“Čilić” did not match “cilic”, so the 2018 Australian Open final was missed</td>
+<td>Strip accents with <code>translate</code> before matching</td>
+</tr>
+<tr class="even">
+<td>Shared Python modules missing on executors</td>
+<td>Ship them with <code>--py-files</code> on EMR and <code>addPyFile</code> locally</td>
+</tr>
+<tr class="odd">
+<td>pandas UDF crashed under Java 21 (Arrow <code>DirectByteBuffer</code> error)</td>
+<td>Run Spark on Java 17</td>
+</tr>
+<tr class="even">
+<td>EMR bootstrap failed twice (old system numpy)</td>
+<td>Install packages in a separate virtual environment on every node</td>
+</tr>
+<tr class="odd">
+<td>Spark History Server timed out in the Learner Lab</td>
+<td>Check executors in the YARN container logs on S3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Each failed bootstrap shut the cluster down within about three minutes, so the fixes cost cents, and a 1% sample run on the cluster checked the whole setup before the full run.</p>
+</section>
+</section>
+<section id="discussion" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Discussion</h1>
+<section id="findings" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="findings"><span class="header-section-number">7.1</span> Findings</h2>
+<ol type="1">
+<li><strong>The size of the moment drives attention most, then the players, then surprise.</strong> Grand Slam matches draw about 4.8 times the comments of regular tour matches, each Big 3 player about 3.4 times, and upsets 54% more; match facts alone explain 61% of the variation.</li>
+<li><strong>Sentiment follows results match by match.</strong> Winners are discussed more positively than losers in 79% of post-match threads and 70% of match threads.</li>
+<li><strong>Over years, titles change little.</strong> Federer stays ahead of Nadal and Djokovic every year, and Djokovic’s best season did not lift him above the average.</li>
+<li><strong>One controversy outweighed results.</strong> The 2018 US Open final explains most of Serena Williams’ low overall sentiment.</li>
+<li><strong>Women’s tennis gets less attention on r/tennis:</strong> 13% of player mentions, and about 39% fewer comments than comparable men’s matches.</li>
+</ol>
+</section>
+<section id="takeaways-for-tournaments-and-broadcasters" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="takeaways-for-tournaments-and-broadcasters"><span class="header-section-number">7.2</span> Takeaways for tournaments and broadcasters</h2>
+<ul>
+<li><strong>Plan coverage around late rounds and star players.</strong> They bring the most discussion, and their effects add up.</li>
+<li><strong>Have content ready for upsets.</strong> They draw more discussion than the event and players predict.</li>
+<li><strong>Discussion volume is not approval.</strong> The 2018 US Open women’s final was among the most discussed events and the most negative for one player, so sentiment should be tracked next to volume.</li>
+</ul>
+<p>These are associations in one online community, not proof of what causes attention.</p>
+</section>
+<section id="limitations" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="limitations"><span class="header-section-number">7.3</span> Limitations</h2>
+<ul>
+<li><strong>One community.</strong> r/tennis is one, mostly English-speaking online community that discusses men’s tennis far more than women’s tennis, so the results describe it rather than all fans.</li>
+<li><strong>Sentiment accuracy.</strong> Labels are right for about 60% of mentions overall and about 90% for single-player comments, judged by one reader on 100 comments. Using only single-player comments drops half the mentions.</li>
+<li><strong>Linking.</strong> Thread titles are inconsistent, so about a third of result-like threads do not link, and the model only covers matches that were discussed at all.</li>
+<li><strong>Timing.</strong> Match threads include comments posted after the match, so sentiment cannot be separated into before and after the result.</li>
+</ul>
+</section>
+<section id="future-work" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="future-work"><span class="header-section-number">7.4</span> Future work</h2>
+<p>A target-aware (aspect-based) sentiment model would score each player in a comparison comment separately and make the other half of the mentions usable. Adding data after 2018, other subreddits or other platforms would test whether the patterns hold, and the Spark pipeline is ready for that larger input without changes.</p>
+</section>
+</section>
+<section id="data-and-code-availability" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Data and code availability</h1>
+<p>All code is in the <a href="https://github.com/Laurent2503/tennis-reddit-analysis">GitHub repository</a>: data conversion and EDA in <code>code/eda/</code>, sentiment in <code>code/nlp/</code>, the attention model in <code>code/ml/</code>, and the EMR launch scripts in <code>code/emr/</code>. The companion website is at <a href="https://laurent2503.github.io/tennis-reddit-analysis/" class="uri">https://laurent2503.github.io/tennis-reddit-analysis/</a>.</p>
+</section>
+<section id="references" class="level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-chang2020convokit" class="csl-entry" role="listitem">
+Chang, Jonathan P., Caleb Chiam, Liye Fu, Andrew Z. Wang, Justine Zhang, and Cristian Danescu-Niculescu-Mizil. 2020. <span>“<span>ConvoKit</span>: A Toolkit for the Analysis of Conversations.”</span> In <em>Proceedings of the 21st Annual Meeting of the Special Interest Group on Discourse and Dialogue</em>, 57–60.
+</div>
+<div id="ref-friedman2001gbm" class="csl-entry" role="listitem">
+Friedman, Jerome H. 2001. <span>“Greedy Function Approximation: A Gradient Boosting Machine.”</span> <em>The Annals of Statistics</em> 29 (5): 1189–1232.
+</div>
+<div id="ref-hutto2014vader" class="csl-entry" role="listitem">
+Hutto, C. J., and Eric Gilbert. 2014. <span>“<span>VADER</span>: A Parsimonious Rule-Based Model for Sentiment Analysis of Social Media Text.”</span> In <em>Proceedings of the International AAAI Conference on Web and Social Media</em>, 8:216–25. 1.
+</div>
+<div id="ref-meng2016mllib" class="csl-entry" role="listitem">
+Meng, Xiangrui, Joseph Bradley, Burak Yavuz, Evan Sparks, Shivaram Venkataraman, Davies Liu, Jeremy Freeman, et al. 2016. <span>“<span>MLlib</span>: Machine Learning in <span>Apache Spark</span>.”</span> <em>Journal of Machine Learning Research</em> 17 (34): 1–7.
+</div>
+<div id="ref-sackmann_atp" class="csl-entry" role="listitem">
+Sackmann, Jeff. 2018a. <span>“Tennis_atp: <span>ATP</span> Tennis Rankings, Results, and Stats.”</span> GitHub repository, CC BY-NC-SA 4.0.
+</div>
+<div id="ref-sackmann_wta" class="csl-entry" role="listitem">
+———. 2018b. <span>“Tennis_wta: <span>WTA</span> Tennis Rankings, Results, and Stats.”</span> GitHub repository, CC BY-NC-SA 4.0.
+</div>
+<div id="ref-zaharia2016spark" class="csl-entry" role="listitem">
+Zaharia, Matei, Reynold S. Xin, Patrick Wendell, Tathagata Das, Michael Armbrust, Ankur Dave, Xiangrui Meng, et al. 2016. <span>“Apache <span>Spark</span>: A Unified Engine for Big Data Processing.”</span> <em>Communications of the ACM</em> 59 (11): 56–65.
+</div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

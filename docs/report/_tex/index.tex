@@ -1,0 +1,1093 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  11pt,
+  letterpaper,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={What Makes Tennis Fans Talk?},
+  pdfauthor={Laurent Julia Calac},
+  pdfkeywords={Spark, Reddit, tennis, sentiment analysis, MLlib, AWS
+EMR},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{What Makes Tennis Fans Talk?}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Fan attention and sentiment on r/tennis, joined with official
+match results, 2012--2018}
+\author{Laurent Julia Calac}
+\date{2026-12-14}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report studies what drives discussion on r/tennis, Reddit's main
+tennis community. About 1.9 million posts and comments from 2012--2018
+(ConvoKit) are joined with every ATP and WTA tour-level match (Jeff
+Sackmann's data), linking 8,766 threads to 4,271 matches. All processing
+runs in Apache Spark: development in local mode on an EC2 instance, and
+the sentiment scoring and machine learning on an Amazon EMR cluster. A
+Spark MLlib model shows that the size of the moment drives attention
+most, then the players, then surprise: a Grand Slam match draws about
+4.8 times the comments of a regular tour match, each Big 3 player about
+3.4 times, and an upset 54\% more. Gradient-boosted trees explain 61\%
+of the variation in comment volume from match facts alone. VADER
+sentiment, extended with a tennis lexicon and restricted to comments
+that name one player (about 90\% correct in a hand check), shows that
+winners are discussed more positively than losers in 79\% of post-match
+threads. Over years, titles change sentiment little, while one
+controversy, the 2018 US Open women's final, explains most of Serena
+Williams' low average.
+\end{abstract}
+
+
+\section{Introduction}\label{introduction}
+
+Tennis produces a steady stream of matches, but only some of them get
+people talking. Tournaments and broadcasters decide which matches to
+schedule in prime time and which to promote, and online discussion is
+one of the few direct, large-scale records of what fans care about. This
+project uses r/tennis, the largest tennis community on Reddit, and
+compares its discussion with what actually happened on court.
+
+The project asks two questions:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{What gets attention?} How much of a match's discussion is
+  explained by the match itself: event level, round, rankings and
+  ranking gap, upsets, number of sets, and whether a Big 3 player
+  (Federer, Nadal or Djokovic) is involved?
+\item
+  \textbf{How do fans feel about players, and does it follow results?}
+  Are winners discussed more positively than losers, how does sentiment
+  toward the Big 3 change from 2012 to 2018, and can a single event,
+  such as the 2018 US Open women's final, move sentiment more than
+  results do?
+\end{enumerate}
+
+All processing is written in Apache Spark (Zaharia et al. 2016), so the
+same code runs on one machine or on a cluster. The data and code are in
+the project's
+\href{https://github.com/Laurent2503/tennis-reddit-analysis}{GitHub
+repository}, and a
+\href{https://laurent2503.github.io/tennis-reddit-analysis/}{companion
+website} has longer versions of each section.
+
+\section{Data}\label{data}
+
+\subsection{Sources}\label{sources}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{ConvoKit r/tennis corpus} (Chang et al. 2020): every post and
+  comment on r/tennis from the subreddit's start through October 2018,
+  with author, time, score and thread. The download is 194 MB of zipped
+  JSON.
+\item
+  \textbf{ATP and WTA match data} (Sackmann 2018a, 2018b): every
+  tour-level singles match with date, tournament (level, surface, start
+  date), round, both players' names and rankings, score and length in
+  minutes. The original repositories are no longer public, so the files
+  come from public forks of them.
+\end{itemize}
+
+The proposal also planned to compare the Federer, Nadal and Djokovic fan
+subreddits. They exist in ConvoKit but are too small to use (the largest
+is 0.6 MB zipped), so all player analysis uses r/tennis.
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{Data size.}\label{tbl-size}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Posts and comments, 2012--2018 & 1,904,293 \\
+Threads, all years & 96,033 \\
+ATP and WTA matches, 2011--2018 & 45,903 \\
+Raw data on S3 (parquet and match CSVs) & 297 MB \\
+\end{longtable}
+
+\subsection{Processing}\label{processing}
+
+The corpus is not loaded into ConvoKit's own \texttt{Corpus} object,
+which holds everything in memory. Spark reads the line-delimited JSON
+directly, flattens the nested metadata into columns, adds UTC time
+columns, flags the post that opened each thread, and writes parquet
+partitioned by year to S3. A 1\% sample (fixed seed) is written as well
+for developing code quickly; all reported numbers come from the full
+data.
+
+Cleaning keeps 2012--2018 (earlier years have fewer than 9,000 posts and
+comments in total), flags the 5.4\% of posts and comments that are
+\texttt{{[}deleted{]}} or \texttt{{[}removed{]}} (counted in volume,
+excluded from text analysis), and strips accents and lowercases text
+before name matching, so ``Čilić'' matches ``cilic''.
+
+\textbf{Player mentions.} Each of 25 players (13 ATP, 12 WTA) has a list
+of names and nicknames (``Fed'', ``Rafa'', ``Nole''), combined into one
+case-insensitive regular expression with word boundaries. Spark tests
+each comment against all 25 expressions with its built-in \texttt{rlike}
+and creates one row per (comment, player). A comment that names two
+players counts once for each.
+
+\subsection{Linking threads to
+matches}\label{linking-threads-to-matches}
+
+r/tennis opens a \textbf{Match Thread} for big matches and sometimes a
+\textbf{Post-Match Thread}. Smaller matches are discussed in
+\textbf{result posts}, whose titles read like a result (``vs'', ``def'',
+``beats'', or a score such as ``6-4''). These three types give 13,261
+candidate threads. A thread is linked to a match when both players'
+surnames appear in the title (after replacing nicknames with surnames)
+and the thread was posted between 1 day before and 16 days after the
+tournament's start date, because the match data only records when each
+tournament starts. If several matches fit, the latest tournament is
+kept.
+
+Comparing every thread with every match would mean about 600 million
+pairs. Instead, each title is split into one row per word and joined to
+matches on the winner's surname, an equality join that Spark distributes
+efficiently; the loser's name and the date window are then checked only
+on those candidate pairs.
+
+\begin{longtable}[]{@{}lllll@{}}
+\caption{Thread types and linking.}\label{tbl-linking}\tabularnewline
+\toprule\noalign{}
+Thread type & Threads & Median comments & Linked & Link rate \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Thread type & Threads & Median comments & Linked & Link rate \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Match thread & 746 & 90 & 683 & 92\% \\
+Post-match thread & 530 & 4 & 347 & 65\% \\
+Result post & 11,985 & 1 & 7,736 & 65\% \\
+Total & 13,261 & & 8,766 & \\
+\end{longtable}
+
+In total, 8,766 threads link to \textbf{4,271 matches}. A hand check of
+100 random linked result posts found more than 90\% linked to the
+correct match.
+
+\section{Exploratory analysis}\label{exploratory-analysis}
+
+\subsection{Volume}\label{volume}
+
+Activity grows every year: there were 22 times more comments in 2018
+(611,423) than in 2012 (27,842), and 2017--2018 account for 63\% of all
+discussion (Figure~\ref{fig-volume}). Because of this growth,
+comparisons over time use shares and averages rather than raw counts.
+The busiest days are all Grand Slam days; the top two are the 2018
+Wimbledon semi-final day (Anderson--Isner and Djokovic--Nadal, 19,171
+comments) and the 2017 Australian Open final between Federer and Nadal
+(18,901).
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.85\linewidth,height=\textheight,keepaspectratio]{images/volume_monthly.png}
+
+}
+
+\caption{\label{fig-volume}Monthly posts and comments on r/tennis.}
+
+\end{figure}%
+
+\subsection{Who fans talk about}\label{who-fans-talk-about}
+
+29\% of comments mention at least one of the 25 players. \textbf{87\% of
+mentions are of men's players} and 13\% of women's players; Serena
+Williams is the only woman in the top ten (Figure~\ref{fig-mentions}).
+The dictionary lists slightly more men than women, but even the most
+discussed women are far behind the Big 3, so this coverage gap is
+reported as a finding and kept in mind in the comparisons below.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.85\linewidth,height=\textheight,keepaspectratio]{images/mentions_by_player.png}
+
+}
+
+\caption{\label{fig-mentions}Comments mentioning each player,
+2012--2018.}
+
+\end{figure}%
+
+\subsection{First look at attention}\label{first-look-at-attention}
+
+Before any modelling, the 683 linked match threads already show three
+patterns (Figure~\ref{fig-attention}): Grand Slam threads have a median
+of 206 comments against 76 at Masters/Premier events and 33 at smaller
+events; at each event level, threads with a Big 3 player have a higher
+median; and threads where the lower-ranked player won have a higher
+median (162 against 93). These are raw medians, so the attention model
+tests them with the other features held fixed.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{images/attention_by_level_big3.png}
+
+}
+
+\caption{\label{fig-attention}Median comments per match thread by event
+level and Big 3 involvement.}
+
+\end{figure}%
+
+\section{Methods}\label{methods}
+
+\subsection{Sentiment}\label{sentiment}
+
+\textbf{VADER} (Hutto and Gilbert 2014) is a rule-based sentiment model
+built for social media. Each word has a score from −4 to +4, and rules
+handle negation (``not good''), intensifiers, capitals and exclamation
+marks. The result is a compound score from −1 (very negative) to +1
+(very positive), with the usual cut-offs of ≥ 0.05 for positive and ≤
+−0.05 for negative.
+
+Two changes adapt it to tennis:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Score only the part about the player.} If a comment names
+  several players, only the sentences that name this player are scored,
+  so ``Nadal was great. Thiem looked lost.'' is positive for Nadal and
+  negative for Thiem.
+\item
+  \textbf{A tennis lexicon of 38 words.} General VADER misreads sports
+  language: ``he killed it'', ``sick backhand'' and ``insane rally''
+  score as negative, and ``GOAT'', ``clutch'' or ``choker'' are missing.
+  With the lexicon, ``Federer absolutely killed it today, what a beast''
+  moves from −0.70 to +0.65. The lexicon changes the label of 1.7\% of
+  mentions, mostly from negative to positive.
+\end{itemize}
+
+In Spark, scoring runs in a \textbf{pandas UDF}: each executor receives
+batches of comments as pandas tables through Apache Arrow, scores them
+with VADER in Python, and returns the scores as new columns. The 771,560
+scored mentions are written back to S3 as parquet.
+
+\textbf{Hand check.} I read 100 random mentions and judged whether the
+label was right for the named player. About \textbf{60\%} were right
+overall, but about \textbf{90\%} when the comment names only one player.
+Comparisons cause most errors: in 37 of the 100 comments the player
+shares a sentence with another player, and VADER scores the text, not
+who it is about (``Nadal was brilliant, Federer looked slow'' gives both
+the same score). \textbf{All sentiment results below therefore use only
+the 368,536 mentions (48\%) from comments that name one player.}
+
+\subsection{Attention model}\label{attention-model}
+
+The attention model has one row per match with at least one linked
+thread (4,271 matches). The target is \textbf{log(1 + total comments)}
+across the match's threads, because comment counts are very skewed (the
+median match has 2 comments, the biggest finals thousands). The features
+describe the match only, never the discussion:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\caption{Features of the attention
+model.}\label{tbl-features}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Feature
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Meaning
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Feature
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Meaning
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Event level & Grand Slam, Tour Finals, Masters / Premier, other tour
+events (reference) \\
+Round & 1 = first round of a 128 draw, up to 7 = final \\
+Big 3 players & Number of Federer, Nadal and Djokovic in the match
+(0--2) \\
+Best ranking, ranking gap & Log ranking of the better player; log
+difference between the two \\
+Upset & The lower-ranked player won \\
+Sets, minutes, retirement & How long and how close the match was \\
+Best of five, surface, tour, year & Format, conditions, women's match,
+subreddit growth \\
+\end{longtable}
+
+``Has a Match Thread'' is left out on purpose: moderators open match
+threads for matches they already expect to be big, so it is a
+consequence of attention rather than a cause.
+
+The models use \textbf{Spark MLlib} (Meng et al. 2016), Spark's machine
+learning library. One \texttt{Pipeline} indexes and one-hot encodes the
+categorical features, assembles all features into one vector, and fits
+the model, so training and test data go through exactly the same steps.
+The matches are split 80/20 into training (3,467) and test (804) sets
+with a fixed seed, and four models are compared on the test set: a
+baseline that always predicts the training mean, linear regression, a
+random forest (200 trees, depth 6), and gradient-boosted trees (Friedman
+2001). The gradient-boosted trees are tuned with 3-fold cross-validation
+over tree depth (3 or 5) and learning rate (0.05 or 0.1).
+
+\section{Results}\label{results}
+
+\subsection{What drives attention}\label{what-drives-attention}
+
+\begin{longtable}[]{@{}llll@{}}
+\caption{Model performance on the 804 test matches (target: log
+comments).}\label{tbl-models}\tabularnewline
+\toprule\noalign{}
+Model & RMSE & MAE & R² (test) \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Model & RMSE & MAE & R² (test) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Baseline (training mean) & 1.92 & 1.55 & 0.00 \\
+Linear regression & 1.37 & 1.08 & 0.49 \\
+Random forest & 1.24 & 0.99 & 0.59 \\
+\textbf{Gradient-boosted trees} & \textbf{1.20} & \textbf{0.94} &
+\textbf{0.61} \\
+\end{longtable}
+
+\textbf{From match facts alone, gradient-boosted trees explain 61\% of
+the variation in how much a match is discussed} (Table~\ref{tbl-models};
+best setting: depth 3, learning rate 0.1, 60 trees). The tree models
+beat the linear model, which suggests interactions: a Big 3 player in a
+Grand Slam final is worth more than the two effects added up.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.6\linewidth,height=\textheight,keepaspectratio]{images/pred_vs_actual.png}
+
+}
+
+\caption{\label{fig-pred}Test-set predictions against actual comment
+volume (log scale).}
+
+\end{figure}%
+
+Predictions are pulled toward the middle (Figure~\ref{fig-pred}). For
+the 28 test matches with more than 500 comments, the model predicts
+about 3.8 times too few comments on average. The biggest discussions
+depend on things these features do not capture, such as rivalries,
+storylines and controversy.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.75\linewidth,height=\textheight,keepaspectratio]{images/feature_importance.png}
+
+}
+
+\caption{\label{fig-importance}Feature importance in the
+gradient-boosted trees model (top 12).}
+
+\end{figure}%
+
+Feature importance (Figure~\ref{fig-importance}) shows which features
+the trees use; the linear model gives the direction and size of each
+effect. With a log target, each coefficient converts to a percentage
+change in comments with the other features held fixed:
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{Effects in the linear model.}\label{tbl-effects}\tabularnewline
+\toprule\noalign{}
+Feature & Effect on comments \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Feature & Effect on comments \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Grand Slam (vs other tour events) & +377\% (4.8×) \\
+Each Big 3 player in the match & +239\% (3.4×) \\
+Tour Finals / Masters and Premier & +131\% / +68\% \\
+Upset (lower-ranked player won) & +54\% \\
+Each round later in the draw & +51\% \\
+Each extra set played & +41\% \\
+Each year (subreddit growth) & +6\% \\
+Women's (WTA) match & −39\% \\
+\end{longtable}
+
+\textbf{The size of the moment matters most, then who is playing, then
+surprise.} Round and event level together account for about 45\% of the
+importance in the boosted trees. Each Big 3 player multiplies attention
+by about 3.4 even after controlling for event, round and ranking, so
+star power is more than being highly ranked. Upsets and longer matches
+draw more discussion, but less than the event and the players. Women's
+matches get about 39\% fewer comments than comparable men's matches, the
+same gap seen in player mentions.
+
+\subsection{Winners and losers}\label{winners-and-losers}
+
+Mentions in threads linked to a match can be split by whether the named
+player won or lost. To keep a few huge threads from driving the result,
+Figure~\ref{fig-gap} compares winner and loser \textbf{inside each
+thread}, so every thread counts once.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{images/winner_loser_gap.png}
+
+}
+
+\caption{\label{fig-gap}Winner's mean sentiment minus the loser's within
+the same thread, with 95\% intervals.}
+
+\end{figure}%
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\caption{Within-thread sentiment gap between winner and
+loser.}\label{tbl-gap}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Thread type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Threads
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mean gap (winner − loser)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+95\% interval
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Winner higher
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Thread type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Threads
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mean gap (winner − loser)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+95\% interval
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Winner higher
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Post-match threads & 91 & 0.149 & 0.105 to 0.193 & 79\% \\
+Match threads & 271 & 0.080 & 0.057 to 0.103 & 70\% \\
+Result posts & 351 & 0.056 & 0.007 to 0.105 & 54\% \\
+\end{longtable}
+
+\textbf{Winners are discussed more positively than losers.} In
+post-match threads the winner's mentions average 0.15 higher (on a −1 to
++1 scale where a typical mention scores about 0.2), and the winner is
+ahead in 79\% of threads. Match threads show a smaller but clear gap;
+result posts show only weak evidence. Match threads also contain
+comments posted after the match ended, so this does not show that fans
+favour the eventual winner before the result is known.
+
+\subsection{The Big 3 over time}\label{the-big-3-over-time}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{images/big3_yearly.png}
+
+}
+
+\caption{\label{fig-big3}Mean sentiment per year for Federer, Nadal,
+Djokovic and all 25 players.}
+
+\end{figure}%
+
+Federer scores above Nadal and Djokovic in every year from 2012 to 2018
+(Figure~\ref{fig-big3}). The lead is small (2018: 0.201 against 0.180
+for both) but consistent. Titles did not lift Djokovic above the
+average: in 2015, when he won three of the four majors, he was only
+level with it (0.217 against 0.220). The whole subreddit becomes less
+positive, from 0.284 in 2012 to 0.172 in 2018, so a falling line for one
+player mostly reflects this general trend. Relative to the all-player
+average (Figure~\ref{fig-big3-average}), Grand Slam titles do not line
+up with clear, lasting rises: fans react to single matches, but their
+view of each player changes little over months.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{images/big3_vs_average.png}
+
+}
+
+\caption{\label{fig-big3-average}Big 3 sentiment relative to the
+all-player average; dots mark Grand Slam titles.}
+
+\end{figure}%
+
+\subsection{Case study: the 2018 US Open women's
+final}\label{case-study-the-2018-us-open-womens-final}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.75\linewidth,height=\textheight,keepaspectratio]{images/serena_2018.png}
+
+}
+
+\caption{\label{fig-serena}Serena Williams' monthly sentiment,
+2017--2018.}
+
+\end{figure}%
+
+In September 2018, the month of the final between Serena Williams and
+Naomi Osaka and the dispute between Williams and the umpire, sentiment
+toward Williams fell to \textbf{−0.09}, with 48.5\% of 5,676 mentions
+negative (Figure~\ref{fig-serena}). In August it was 0.14, and Osaka's
+sentiment in September was 0.20. \textbf{This one month explains
+Williams' low overall score:} her average over all years is 0.124,
+second lowest of the 25 players, but 0.211 without September 2018, close
+to Federer's. Match statistics would not predict this. VADER scores
+words, so part of the negative score may come from fans describing the
+dispute rather than criticising her; these comments were not checked by
+hand.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{images/single_by_player.png}
+
+}
+
+\caption{\label{fig-players}Mean sentiment per player, 2012--2018,
+comments that name one player.}
+
+\end{figure}%
+
+Every player's average is positive (Figure~\ref{fig-players}), as is
+usual for VADER on fan forums, so differences matter more than levels,
+and players with few mentions can be moved by a single event.
+
+\section{Spark at scale}\label{spark-at-scale}
+
+\subsection{Is the data big, and does the code
+scale?}\label{is-the-data-big-and-does-the-code-scale}
+
+Honestly, the data is not big yet: about 300 MB of parquet would fit in
+the 7.6 GB of RAM of the development machine. The project is still
+written in Spark end to end, so more years, more subreddits or a full
+Reddit dump can be added without rewriting anything. Four design choices
+keep it scalable:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{No full-table \texttt{toPandas()} or \texttt{collect()}.} Rows
+  leave Spark only after an aggregation, a limit or a sample; tables
+  that grow with the data are written back to S3 as parquet.
+\item
+  \textbf{No row-by-row Python for text matching.} Mentions use Spark's
+  built-in \texttt{rlike} and accent removal uses \texttt{translate},
+  which run inside the JVM on every executor. VADER, the one Python
+  step, uses a pandas UDF that moves whole batches through Arrow.
+\item
+  \textbf{No cross join.} Thread linking uses the equality join
+  described above.
+\item
+  \textbf{Parallelism and paths follow the cluster.} The sentiment job
+  repartitions to three times the available cores, and inputs and
+  outputs are S3 paths, so a larger cluster is one setting.
+\end{itemize}
+
+The one step that does not scale beyond memory is reading ConvoKit's
+thread list, a single JSON object that Spark cannot split. It has one
+row per thread (96,033), not per comment, and would be streamed into
+JSON lines for a much larger corpus.
+
+\subsection{The cluster}\label{the-cluster}
+
+Data conversion, cleaning and the EDA ran in Spark local mode on one EC2
+instance (2 vCPUs, 7.6 GB RAM) in an AWS Academy Learner Lab. The
+sentiment scoring and the attention model ran on \textbf{Amazon EMR
+7.2.0} (Spark 3.5.1, Java 17): one primary and two core
+\texttt{m5.xlarge} nodes (4 vCPUs, 16 GB each), with one executor and 4
+cores per core node. One script uploads the code to S3, creates the
+cluster with a bootstrap action that installs the Python packages, runs
+the two jobs as EMR steps, and terminates the cluster when they finish.
+The YARN container logs confirm that both jobs ran on two executors, one
+on each core node.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.85\linewidth,height=\textheight,keepaspectratio]{images/emr_timeline.png}
+
+}
+
+\caption{\label{fig-timeline}Timeline of the full run on the EMR
+cluster.}
+
+\end{figure}%
+
+The full run took about 15 minutes (Figure~\ref{fig-timeline}): about 4
+minutes to start the cluster, 5 min 46 s for sentiment on 1.8 million
+comments, and 3 minutes for the attention model. At about \$0.72 per
+hour for the cluster, it cost about \textbf{\$0.18}; all cluster runs
+together, including two failed bootstraps and a sample test, cost about
+\$0.40.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\caption{The same attention model on one machine and on the
+cluster.}\label{tbl-speed}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Stage of the attention model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+EC2 (2 cores)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+EMR (8 cores)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Speed-up
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Stage of the attention model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+EC2 (2 cores)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+EMR (8 cores)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Speed-up
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Feature engineering & 15.2 s & 13.9 s & 1.1× \\
+Linear regression & 10.8 s & 7.6 s & 1.4× \\
+Random forest & 14.2 s & 7.0 s & 2.0× \\
+GBT cross-validation (12 fits + refit) & 257.5 s & 128.6 s & 2.0× \\
+\textbf{Total} & \textbf{297.7 s} & \textbf{157.1 s} & \textbf{1.9×} \\
+\end{longtable}
+
+The cluster ran the attention model 1.9 times faster
+(Table~\ref{tbl-speed}). With only 4,271 rows, much of each stage is
+scheduling overhead rather than computation, so four times the cores
+gives about twice the speed. The sentiment job ran on both the 1\%
+sample and the full data on the cluster: 100 times the data took under 5
+times as long (72 s against 346 s), because fixed start-up costs
+dominate small runs.
+
+\subsection{Wrestling with Spark}\label{wrestling-with-spark}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\caption{Problems met while building and running the Spark
+code.}\label{tbl-wrestling}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Problem
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Solution
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Problem
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Solution
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ConvoKit's \texttt{Corpus} object loads everything into memory & Read
+the JSON lines directly with \texttt{spark.read.json} \\
+Thread linking would be a 600-million-pair cross join & Equality join on
+title words and the winner's surname \\
+``Čilić'' did not match ``cilic'', so the 2018 Australian Open final was
+missed & Strip accents with \texttt{translate} before matching \\
+Shared Python modules missing on executors & Ship them with
+\texttt{-\/-py-files} on EMR and \texttt{addPyFile} locally \\
+pandas UDF crashed under Java 21 (Arrow \texttt{DirectByteBuffer} error)
+& Run Spark on Java 17 \\
+EMR bootstrap failed twice (old system numpy) & Install packages in a
+separate virtual environment on every node \\
+Spark History Server timed out in the Learner Lab & Check executors in
+the YARN container logs on S3 \\
+\end{longtable}
+
+Each failed bootstrap shut the cluster down within about three minutes,
+so the fixes cost cents, and a 1\% sample run on the cluster checked the
+whole setup before the full run.
+
+\section{Discussion}\label{discussion}
+
+\subsection{Findings}\label{findings}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{The size of the moment drives attention most, then the
+  players, then surprise.} Grand Slam matches draw about 4.8 times the
+  comments of regular tour matches, each Big 3 player about 3.4 times,
+  and upsets 54\% more; match facts alone explain 61\% of the variation.
+\item
+  \textbf{Sentiment follows results match by match.} Winners are
+  discussed more positively than losers in 79\% of post-match threads
+  and 70\% of match threads.
+\item
+  \textbf{Over years, titles change little.} Federer stays ahead of
+  Nadal and Djokovic every year, and Djokovic's best season did not lift
+  him above the average.
+\item
+  \textbf{One controversy outweighed results.} The 2018 US Open final
+  explains most of Serena Williams' low overall sentiment.
+\item
+  \textbf{Women's tennis gets less attention on r/tennis:} 13\% of
+  player mentions, and about 39\% fewer comments than comparable men's
+  matches.
+\end{enumerate}
+
+\subsection{Takeaways for tournaments and
+broadcasters}\label{takeaways-for-tournaments-and-broadcasters}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Plan coverage around late rounds and star players.} They bring
+  the most discussion, and their effects add up.
+\item
+  \textbf{Have content ready for upsets.} They draw more discussion than
+  the event and players predict.
+\item
+  \textbf{Discussion volume is not approval.} The 2018 US Open women's
+  final was among the most discussed events and the most negative for
+  one player, so sentiment should be tracked next to volume.
+\end{itemize}
+
+These are associations in one online community, not proof of what causes
+attention.
+
+\subsection{Limitations}\label{limitations}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{One community.} r/tennis is one, mostly English-speaking
+  online community that discusses men's tennis far more than women's
+  tennis, so the results describe it rather than all fans.
+\item
+  \textbf{Sentiment accuracy.} Labels are right for about 60\% of
+  mentions overall and about 90\% for single-player comments, judged by
+  one reader on 100 comments. Using only single-player comments drops
+  half the mentions.
+\item
+  \textbf{Linking.} Thread titles are inconsistent, so about a third of
+  result-like threads do not link, and the model only covers matches
+  that were discussed at all.
+\item
+  \textbf{Timing.} Match threads include comments posted after the
+  match, so sentiment cannot be separated into before and after the
+  result.
+\end{itemize}
+
+\subsection{Future work}\label{future-work}
+
+A target-aware (aspect-based) sentiment model would score each player in
+a comparison comment separately and make the other half of the mentions
+usable. Adding data after 2018, other subreddits or other platforms
+would test whether the patterns hold, and the Spark pipeline is ready
+for that larger input without changes.
+
+\section{Data and code availability}\label{data-and-code-availability}
+
+All code is in the
+\href{https://github.com/Laurent2503/tennis-reddit-analysis}{GitHub
+repository}: data conversion and EDA in \texttt{code/eda/}, sentiment in
+\texttt{code/nlp/}, the attention model in \texttt{code/ml/}, and the
+EMR launch scripts in \texttt{code/emr/}. The companion website is at
+\url{https://laurent2503.github.io/tennis-reddit-analysis/}.
+
+\section*{References}\label{references}
+\addcontentsline{toc}{section}{References}
+
+\phantomsection\label{refs}
+\begin{CSLReferences}{1}{0}
+\bibitem[\citeproctext]{ref-chang2020convokit}
+Chang, Jonathan P., Caleb Chiam, Liye Fu, Andrew Z. Wang, Justine Zhang,
+and Cristian Danescu-Niculescu-Mizil. 2020. {``{ConvoKit}: A Toolkit for
+the Analysis of Conversations.''} In \emph{Proceedings of the 21st
+Annual Meeting of the Special Interest Group on Discourse and Dialogue},
+57--60.
+
+\bibitem[\citeproctext]{ref-friedman2001gbm}
+Friedman, Jerome H. 2001. {``Greedy Function Approximation: A Gradient
+Boosting Machine.''} \emph{The Annals of Statistics} 29 (5): 1189--1232.
+
+\bibitem[\citeproctext]{ref-hutto2014vader}
+Hutto, C. J., and Eric Gilbert. 2014. {``{VADER}: A Parsimonious
+Rule-Based Model for Sentiment Analysis of Social Media Text.''} In
+\emph{Proceedings of the International AAAI Conference on Web and Social
+Media}, 8:216--25. 1.
+
+\bibitem[\citeproctext]{ref-meng2016mllib}
+Meng, Xiangrui, Joseph Bradley, Burak Yavuz, Evan Sparks, Shivaram
+Venkataraman, Davies Liu, Jeremy Freeman, et al. 2016. {``{MLlib}:
+Machine Learning in {Apache Spark}.''} \emph{Journal of Machine Learning
+Research} 17 (34): 1--7.
+
+\bibitem[\citeproctext]{ref-sackmann_atp}
+Sackmann, Jeff. 2018a. {``Tennis\_atp: {ATP} Tennis Rankings, Results,
+and Stats.''} GitHub repository, CC BY-NC-SA 4.0.
+
+\bibitem[\citeproctext]{ref-sackmann_wta}
+---------. 2018b. {``Tennis\_wta: {WTA} Tennis Rankings, Results, and
+Stats.''} GitHub repository, CC BY-NC-SA 4.0.
+
+\bibitem[\citeproctext]{ref-zaharia2016spark}
+Zaharia, Matei, Reynold S. Xin, Patrick Wendell, Tathagata Das, Michael
+Armbrust, Ankur Dave, Xiangrui Meng, et al. 2016. {``Apache {Spark}: A
+Unified Engine for Big Data Processing.''} \emph{Communications of the
+ACM} 59 (11): 56--65.
+
+\end{CSLReferences}
+
+
+
+
+\end{document}
